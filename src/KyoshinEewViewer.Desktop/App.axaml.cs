@@ -126,7 +126,7 @@ public class App : Application
 				try
 				{
 					// 多重起動警告
-					if (StartupOptions.Current?.StandaloneSeriesName is null &&
+					if (Environment.GetEnvironmentVariable("YURESOU_TRAINING") != "1" && StartupOptions.Current?.StandaloneSeriesName is null &&
 #if INTEGRATION_TEST
 						// 結合テスト時は既存インスタンスの検知で止まらないようにする
 						StartupOptions.Current?.IsIntegrationTestRun != true &&

@@ -100,7 +100,9 @@ public static class Utils
 				.ToString()
 	};
 
-	public static bool IsAppRunning => Process.GetProcessesByName("KyoshinEewViewer").Count(p => p.Responding) > 1;
+	public static bool IsAppRunning => Environment.GetEnvironmentVariable("YURESOU_TRAINING") == "1"
+		? Process.GetProcessesByName("KyoshinEewViewer.Desktop").Count(p => p.Responding) > 1
+		: Process.GetProcessesByName("KyoshinEewViewer").Count(p => p.Responding) > 1;
 
 	/// <summary>
 	/// バージョン文字列をパースしてベースバージョンとsuffixに分離する
