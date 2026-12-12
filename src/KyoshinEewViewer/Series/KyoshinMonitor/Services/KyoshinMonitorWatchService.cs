@@ -691,7 +691,7 @@ public class KyoshinMonitorWatchService
 		LastElapsedDelayedTime = time;
 		try
 		{
-			var api = Environment.GetEnvironmentVariable("YURESOU_TRAINING_API") ?? "http://127.0.0.1:8765";
+			var api = Config.Training.MockBaseUrl;
 			var json = await TrainingHttp.GetStringAsync(api + "/stations.json");
 			using var doc = JsonDocument.Parse(json);
 			var root = doc.RootElement;

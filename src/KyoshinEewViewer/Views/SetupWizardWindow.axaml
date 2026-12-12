@@ -17,7 +17,7 @@
         Background="{DynamicResource MainBackgroundColor}" Foreground="{DynamicResource SubForegroundColor}"
         FontFamily="{StaticResource MainFont}" FontWeight="Regular"
         Icon="/Assets/logo.ico"
-        Title="セットアップウィザード - KyoshinEewViewer for ingen">
+        Title="セットアップウィザード - KyoshinEewViewer for ingen [訓練用]">
 	<Grid RowDefinitions="*,1,auto">
 		<Border Background="{DynamicResource DockTitleBackgroundColor}">
 			<ScrollViewer>

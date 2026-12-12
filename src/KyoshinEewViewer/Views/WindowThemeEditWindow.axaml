@@ -9,7 +9,7 @@
         x:Class="KyoshinEewViewer.Views.WindowThemeEditWindow"
         x:DataType="models:WindowTheme"
         d:DataContext="{x:Static models:WindowTheme.Dark}"
-        Title="ウィンドウテーマ編集" WindowStartupLocation="CenterOwner"
+        Title="ウィンドウテーマ編集 [訓練用]" WindowStartupLocation="CenterOwner"
         Background="{DynamicResource MainBackgroundColor}" Foreground="{DynamicResource MainForegroundColor}">
     <Window.Styles>
         <Style Selector="Label">

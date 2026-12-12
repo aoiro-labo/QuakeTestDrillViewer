@@ -17,10 +17,10 @@ namespace KyoshinEewViewer.Services.TelegramPublishers.JmaXml;
 public class JmaXmlTelegramPublisher : TelegramPublisher
 {
 	// 訓練検証時はYuresouの模擬フィードへ向け、気象庁へは接続しない
-	private static readonly string DefaultFeedBaseUrl =
-		Environment.GetEnvironmentVariable("YURESOU_TRAINING") == "1"
-			? (Environment.GetEnvironmentVariable("YURESOU_TRAINING_API") ?? "http://127.0.0.1:8765") + "/jmaxml/feed/"
-			: Environment.GetEnvironmentVariable("KEVI_JMA_FEED_BASE_URL") ?? "https://www.data.jma.go.jp/developer/xml/feed/";
+	private KyoshinEewViewer.Core.Models.KyoshinEewViewerConfiguration? Config { get; set; }
+	private string FeedBaseUrl => Environment.GetEnvironmentVariable("YURESOU_TRAINING") == "1" && Config != null
+		? Config.Training.MockBaseUrl + "/jmaxml/feed/"
+		: Environment.GetEnvironmentVariable("KEVI_JMA_FEED_BASE_URL") ?? "https://www.data.jma.go.jp/developer/xml/feed/";
 	// 定期取得が連続してこの回数失敗したら、受信できていない状態にする
 	private const int MaxPollFailCount = 3;
 	// 受信できなくなったあと、再び受信できるかを確認する間隔の上限
@@ -43,7 +43,12 @@ public class JmaXmlTelegramPublisher : TelegramPublisher
 		{ InformationCategory.Typhoon, JmaXmlType.Extra }
 	};
 	// 受信するJmaXmlTypeに紐づく情報
-	private Dictionary<JmaXmlType, (string LongFeed, string ShortFeed)> Feeds { get; }
+	private string? FixedFeedBaseUrl { get; set; }
+	private Dictionary<JmaXmlType, (string LongFeed, string ShortFeed)> Feeds => new()
+	{
+		{ JmaXmlType.EqVol, ((FixedFeedBaseUrl ?? FeedBaseUrl) + "eqvol_l.xml", (FixedFeedBaseUrl ?? FeedBaseUrl) + "eqvol.xml") },
+		{ JmaXmlType.Extra, ((FixedFeedBaseUrl ?? FeedBaseUrl) + "extra_l.xml", (FixedFeedBaseUrl ?? FeedBaseUrl) + "extra.xml") },
+	};
 	// Titleに対するInformationCategoryのマップ
 	private Dictionary<string, InformationCategory> TitleMap { get; } = new()
 	{
@@ -66,9 +71,10 @@ public class JmaXmlTelegramPublisher : TelegramPublisher
 	private List<InformationCategory> SubscribingCategories { get; } = [];
 	private DateTime LastElapsedTime { get; set; } = DateTime.MinValue;
 
-	public JmaXmlTelegramPublisher(ILogger<JmaXmlTelegramPublisher> logger, TimerService timer, InformationCacheService cacheService)
-		: this(logger, timer, cacheService, new HttpClient(new HttpClientHandler() { AutomaticDecompression = DecompressionMethods.All }) { Timeout = TimeSpan.FromSeconds(10) }, DefaultFeedBaseUrl, TimeProvider.System)
+	public JmaXmlTelegramPublisher(ILogger<JmaXmlTelegramPublisher> logger, TimerService timer, InformationCacheService cacheService, KyoshinEewViewer.Core.Models.KyoshinEewViewerConfiguration config)
+		: this(logger, timer, cacheService, new HttpClient(new HttpClientHandler() { AutomaticDecompression = DecompressionMethods.All }) { Timeout = TimeSpan.FromSeconds(10) }, "https://www.data.jma.go.jp/developer/xml/feed/", TimeProvider.System)
 	{
+		Config = config;
 	}
 
 	/// <summary>
@@ -83,11 +89,8 @@ public class JmaXmlTelegramPublisher : TelegramPublisher
 		CacheService = cacheService;
 		Client = client;
 		TimeProvider = timeProvider;
-		Feeds = new()
-		{
-			{ JmaXmlType.EqVol, (feedBaseUrl + "eqvol_l.xml", feedBaseUrl + "eqvol.xml") },
-			{ JmaXmlType.Extra, (feedBaseUrl + "extra_l.xml", feedBaseUrl + "extra.xml") },
-		};
+		// テスト用に固定URLが渡された場合のみ固定し、通常は設定の模擬接続先を都度読む
+		FixedFeedBaseUrl = feedBaseUrl == "https://www.data.jma.go.jp/developer/xml/feed/" ? null : feedBaseUrl;
 		RecoveryCheckTimer = timeProvider.CreateTimer(_ => _ = CheckRecoveryAsync(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
 
 		Client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", $"KEVi_{Utils.Version};twitter@ingen084");

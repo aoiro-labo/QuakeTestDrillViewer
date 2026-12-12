@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Net;
 using System.Text.Json.Serialization;
 using Location = KyoshinMonitorLib.Location;
 
@@ -452,6 +453,38 @@ public partial class KyoshinEewViewerConfiguration : ObservableObject, IWindowPl
 		// WebSocket冗長性エンドポイント（UIから変更不可）
 		[ObservableProperty]
 		public partial string[]? WebSocketRedundantEndpoints { get; set; }
+	}
+
+	[ObservableProperty]
+	public partial TrainingConfig Training { get; set; } = new();
+	public partial class TrainingConfig : ObservableObject
+	{
+		[ObservableProperty]
+		public partial string MockHost { get; set; } = "127.0.0.1";
+		[ObservableProperty]
+		public partial int MockPort { get; set; } = 8765;
+		// 訓練モードでは実サービスへ誤接続しないよう、模擬接続先は
+		// ループバック/プライベートアドレスのみ許可し、それ以外は既定へ戻す
+		public string MockBaseUrl
+		{
+			get
+			{
+				var host = MockHost?.Trim();
+				var port = MockPort is >= 1 and <= 65535 ? MockPort : 8765;
+				if (string.Equals(host, "localhost", StringComparison.OrdinalIgnoreCase))
+					return $"http://localhost:{port}";
+				if (IPAddress.TryParse(host, out var ip) && IsPrivateOrLoopback(ip))
+					return ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6
+						? $"http://[{ip}]:{port}" : $"http://{ip}:{port}";
+				return $"http://127.0.0.1:{port}";
+			}
+		}
+		private static bool IsPrivateOrLoopback(IPAddress ip)
+		{
+			if (IPAddress.IsLoopback(ip)) return true;
+			var b = ip.GetAddressBytes();
+			return b.Length == 4 && (b[0] == 10 || (b[0] == 172 && b[1] >= 16 && b[1] <= 31) || (b[0] == 192 && b[1] == 168) || (b[0] == 169 && b[1] == 254));
+		}
 	}
 
 	[ObservableProperty]

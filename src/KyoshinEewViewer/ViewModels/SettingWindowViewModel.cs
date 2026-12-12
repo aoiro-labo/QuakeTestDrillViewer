@@ -241,7 +241,7 @@ public partial class SettingWindowViewModel : ViewModelBase
 #endif
 	}
 
-	public string Title { get; } = "設定 - KyoshinEewViewer for ingen";
+	public string Title { get; } = "設定 - KyoshinEewViewer for ingen [訓練用]";
 
 	[ObservableProperty]
 	public partial bool IsDebug { get; set; }

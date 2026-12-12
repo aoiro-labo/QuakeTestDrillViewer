@@ -397,7 +397,7 @@ public class DmdataRedundantTelegramPublisher : TelegramPublisher, IDisposable
 		// 訓練検証時はYuresouの模擬DM-D.S.S（セルフホスト）へ接続する
 		if (Environment.GetEnvironmentVariable("YURESOU_TRAINING") == "1")
 		{
-			var api = Environment.GetEnvironmentVariable("YURESOU_TRAINING_API") ?? "http://127.0.0.1:8765";
+			var api = Config.Training.MockBaseUrl;
 			Config.Dmdata.ApiBaseUrl = api + "/dmdata";
 			Config.Dmdata.DataApiBaseUrl = api + "/dmdata";
 			Config.Dmdata.ReceiveTraining = true;
@@ -406,6 +406,20 @@ public class DmdataRedundantTelegramPublisher : TelegramPublisher, IDisposable
 			Credential = new OAuthClientCredential(ClientBuilder.HttpClient, RequiredScope, "yuresou-training", "yuresou-training");
 			ApiClient = BuildApiClient(Credential);
 			DataProcessor.SetApiClient(ApiClient);
+			_configSubscription = Observable.CombineLatest(
+					Config.Training.ObservePropertyChanged(x => x.MockHost).AsUnitObservable(),
+					Config.Training.ObservePropertyChanged(x => x.MockPort).AsUnitObservable())
+				.Skip(1)
+				.Throttle(TimeSpan.FromSeconds(1))
+				.SubscribeLoggingErrors(async _ =>
+				{
+					var api2 = Config.Training.MockBaseUrl;
+					Config.Dmdata.ApiBaseUrl = api2 + "/dmdata";
+					Config.Dmdata.DataApiBaseUrl = api2 + "/dmdata";
+					ApiClient = BuildApiClient(Credential);
+					DataProcessor.SetApiClient(ApiClient);
+					await StartInternalAsync();
+				});
 			return Task.CompletedTask;
 		}
 		if (Config.Dmdata.RefreshToken != null)

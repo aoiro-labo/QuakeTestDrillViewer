@@ -15,14 +15,13 @@ namespace KyoshinEewViewer.Services.TelegramPublishers.Yuresou;
 /// 揺想 Yuresou の訓練報API（127.0.0.1:8765）のSSEを受ける検証用Publisher。
 /// 環境変数 YURESOU_TRAINING=1 のときだけ有効。Status=訓練 の電文以外は破棄する。
 /// </summary>
-public class YuresouTelegramPublisher(ILogger<YuresouTelegramPublisher> logger) : TelegramPublisher
+public class YuresouTelegramPublisher(ILogger<YuresouTelegramPublisher> logger, KyoshinEewViewer.Core.Models.KyoshinEewViewerConfiguration config) : TelegramPublisher
 {
 	private ILogger Logger { get; } = logger;
 	private CancellationTokenSource? Cts { get; set; }
 	private static bool Enabled =>
 		Environment.GetEnvironmentVariable("YURESOU_TRAINING") == "1";
-	private static string BaseUrl =>
-		Environment.GetEnvironmentVariable("YURESOU_TRAINING_API") ?? "http://127.0.0.1:8765";
+	private string BaseUrl => config.Training.MockBaseUrl;
 
 	public override Task InitializeAsync() => Task.CompletedTask;
 

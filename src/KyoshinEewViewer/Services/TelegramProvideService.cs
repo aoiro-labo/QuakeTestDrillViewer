@@ -53,11 +53,13 @@ public class TelegramProvideService : IDisposable
 	private ILogger Logger { get; }
 	private IServiceProvider Services { get; }
 
-	public TelegramProvideService(ILogger<TelegramProvideService> logger, IServiceProvider services)
+	public TelegramProvideService(ILogger<TelegramProvideService> logger, IServiceProvider services, KyoshinEewViewer.Core.Models.KyoshinEewViewerConfiguration config)
 	{
 		Services = services;
 		Logger = logger;
+		Config = config;
 	}
+	private KyoshinEewViewer.Core.Models.KyoshinEewViewerConfiguration Config { get; }
 
 	private bool Started { get; set; } = false;
 	/// <summary>
@@ -440,7 +442,7 @@ public class TelegramProvideService : IDisposable
 		KyoshinMonitorWatchService.RequestTrainingStationsReset();
 		try
 		{
-			var api = Environment.GetEnvironmentVariable("YURESOU_TRAINING_API") ?? "http://127.0.0.1:8765";
+			var api = Config.Training.MockBaseUrl;
 			using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(3) };
 			await http.PostAsync(api + "/stations/reset", null);
 		}
