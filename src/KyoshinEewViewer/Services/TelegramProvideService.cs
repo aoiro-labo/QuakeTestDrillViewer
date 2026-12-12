@@ -53,11 +53,11 @@ public class TelegramProvideService : IDisposable
 	private ILogger Logger { get; }
 	private IServiceProvider Services { get; }
 
-	public TelegramProvideService(ILogger<TelegramProvideService> logger, IServiceProvider services, KyoshinEewViewer.Core.Models.KyoshinEewViewerConfiguration config)
+	public TelegramProvideService(ILogger<TelegramProvideService> logger, IServiceProvider services, KyoshinEewViewer.Core.Models.KyoshinEewViewerConfiguration? config = null)
 	{
 		Services = services;
 		Logger = logger;
-		Config = config;
+		Config = config ?? new KyoshinEewViewer.Core.Models.KyoshinEewViewerConfiguration();
 	}
 	private KyoshinEewViewer.Core.Models.KyoshinEewViewerConfiguration Config { get; }
 
@@ -429,7 +429,7 @@ public class TelegramProvideService : IDisposable
 		{
 			foreach (var s in subscribers)
 			{
-				try { await s.SourceSwitched("訓練用（リセット）", []); }
+				try { await s.SourceSwitched("防災情報XML", []); }
 				catch (Exception ex) { Logger.LogError(ex, "表示リセット時にサブスクライバーで例外が発生しました。"); }
 			}
 		}

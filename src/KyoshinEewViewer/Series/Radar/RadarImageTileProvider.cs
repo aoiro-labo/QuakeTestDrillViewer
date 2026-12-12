@@ -7,12 +7,13 @@ using System.Diagnostics;
 
 namespace KyoshinEewViewer.Series.Radar;
 
-public class RadarImageTileProvider(RadarImagePuller puller, InformationCacheService cacheService, DateTime baseTime, DateTime validTime) : ImageTileProvider
+public class RadarImageTileProvider(RadarImagePuller puller, InformationCacheService cacheService, DateTime baseTime, DateTime validTime, string baseUrl) : ImageTileProvider
 {
 	private RadarImagePuller Puller { get; } = puller;
 	private InformationCacheService CacheService { get; } = cacheService;
 	private DateTime BaseTime { get; } = baseTime;
 	private DateTime ValidTime { get; } = validTime;
+	private string BaseUrl { get; } = baseUrl;
 
 	private ConcurrentDictionary<(int z, int x, int y), SKBitmap?> Cache { get; } = new();
 
@@ -48,7 +49,7 @@ public class RadarImageTileProvider(RadarImagePuller puller, InformationCacheSer
 			Dw("in-memory cache");
 			return true;
 		}
-		var url = $"https://www.jma.go.jp/bosai/jmatile/data/nowc/{BaseTime:yyyyMMddHHmm00}/none/{ValidTime:yyyyMMddHHmm00}/surf/hrpns/{z}/{x}/{y}.png";
+		var url = $"{BaseUrl}/bosai/jmatile/data/nowc/{BaseTime:yyyyMMddHHmm00}/none/{ValidTime:yyyyMMddHHmm00}/surf/hrpns/{z}/{x}/{y}.png";
 		if (CacheService.GetImage(url) is { } bitmap2)
 		{
 			Dw("disk cache");
@@ -59,8 +60,9 @@ public class RadarImageTileProvider(RadarImagePuller puller, InformationCacheSer
 			return false;
 
 		// 重複リクエスト防止はFetchImage側でやるので気軽に投げる
-		// 訓練専用派生のため実データの取得は行わない
+		// 取得先は模擬接続先のみ
 		Dw("fetch");
+		Puller.FetchImage(this, loc, url);
 		return false;
 	}
 

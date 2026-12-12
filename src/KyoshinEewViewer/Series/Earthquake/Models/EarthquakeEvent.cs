@@ -113,30 +113,52 @@ public partial class EarthquakeEvent : ObservableObject
 		IsTraining = Fragments.Where(x => !x.IsCancelled && !x.IsCorrected).Any(x => x.IsTraining);
 		IsTest = Fragments.Where(x => !x.IsCancelled && !x.IsCorrected).Any(x => x.IsTest);
 
-		foreach (var fragment in Fragments)
+		// 状態を初期化してから発表時刻順に適用し直す。
+		// 履歴の再取得や経路の遅延で古い電文が後から届いても、
+		// 最大震度やコメントが古い内容へ巻き戻らないようにする
+		IsSokuhou = false;
+		IsHypocenterOnly = false;
+		IsDetailIntensityApplied = false;
+		IsForeign = false;
+		IsVolcano = false;
+		Intensity = JmaIntensity.Unknown;
+		Comment = null;
+		FreeFormComment = null;
+
+		foreach (var fragment in Fragments
+			.Select((f, index) => (Fragment: f, Index: index))
+			.OrderBy(x => x.Fragment.ArrivedTime)
+			.ThenBy(x => x.Index)
+			.Select(x => x.Fragment))
 		{
 			// 有効でないものはスルー
 			if (fragment.IsCancelled || fragment.IsCorrected)
 				continue;
 
-			UpdatedTime = fragment.ArrivedTime;
+			if (fragment.ArrivedTime > UpdatedTime)
+				UpdatedTime = fragment.ArrivedTime;
 
 			// 震度速報
 			if (fragment is IntensityInformationFragment i)
 			{
-				Intensity = i.MaxIntensity;
-				// 震源情報･震源震度情報がない場合のみ震源情報を更新
-				if (!IsDetailIntensityApplied)
+				// 震源震度情報を適用済みの場合は、震度速報で最大震度やコメントを巻き戻さない。
+				// ただし震度速報の最大震度の方が大きい場合はそちらを採用する
+				if (IsDetailIntensityApplied)
 				{
-					IsSokuhou = true;
-					if (!IsHypocenterOnly)
-					{
-						Time = i.DetectionTime;
-						IsDetectionTime = true;
-						Place = i.Place;
-						IsOnlypoint = i.IsOnlypoint;
-						Depth = -1;
-					}
+					if (i.MaxIntensity > Intensity)
+						Intensity = i.MaxIntensity;
+					continue;
+				}
+				Intensity = i.MaxIntensity;
+				IsSokuhou = true;
+				// 震源情報･震源震度情報がない場合のみ震源情報を更新
+				if (!IsHypocenterOnly)
+				{
+					Time = i.DetectionTime;
+					IsDetectionTime = true;
+					Place = i.Place;
+					IsOnlypoint = i.IsOnlypoint;
+					Depth = -1;
 				}
 				Comment = i.Comment;
 				FreeFormComment = i.FreeFormComment;

@@ -318,8 +318,12 @@ public partial class EarthquakeSeries : SeriesBase
 			ResetView();
 
 			// TODO 電文を選べるようにする
-			var lastFragment = eq.Fragments.LastOrDefault(f => f is IntensityInformationFragment or HypocenterAndIntensityInformationFragment and not LpgmIntensityInformationFragment)
-				?? eq.Fragments.LastOrDefault();
+			// 到着順ではなく発表時刻が最新の震度情報を使う
+			var lastFragment = eq.Fragments
+					.Where(f => f is IntensityInformationFragment or HypocenterAndIntensityInformationFragment and not LpgmIntensityInformationFragment)
+					.OrderBy(f => f.ArrivedTime)
+					.LastOrDefault()
+				?? eq.Fragments.OrderBy(f => f.ArrivedTime).LastOrDefault();
 			if (lastFragment != null)
 			{
 				await ProcessInformationFragment(eq, lastFragment);

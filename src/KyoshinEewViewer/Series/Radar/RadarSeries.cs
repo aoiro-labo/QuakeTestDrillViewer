@@ -154,8 +154,11 @@ public partial class RadarSeries : SeriesBase
 
 	public async Task Reload(bool init)
 	{
-		if (Client == null)
+		if (Client == null || !Config.Drill.EnableRadar)
+		{
+			IsLoading = false;
 			return;
+		}
 		// 一度も取得できていない場合は、最新の実況を選択する
 		init |= JmaRadarTimes == null;
 		Interlocked.Exchange(ref _lastReloadTick, Environment.TickCount64);
@@ -163,8 +166,8 @@ public partial class RadarSeries : SeriesBase
 
 		try
 		{
-			using var response = await Client.GetAsync("https://www.jma.go.jp/bosai/jmatile/data/nowc/targetTimes_N1.json");
-			using var response2 = await Client.GetAsync("https://www.jma.go.jp/bosai/jmatile/data/nowc/targetTimes_N2.json");
+			using var response = await Client.GetAsync(Config.Drill.RadarBaseUrl + "/bosai/jmatile/data/nowc/targetTimes_N1.json");
+			using var response2 = await Client.GetAsync(Config.Drill.RadarBaseUrl + "/bosai/jmatile/data/nowc/targetTimes_N2.json");
 			if (!response.IsSuccessStatusCode || !response2.IsSuccessStatusCode)
 			{
 				IsLoading = false;
@@ -204,10 +207,10 @@ public partial class RadarSeries : SeriesBase
 			var oldLayer = MapDisplayParameter.BaseLayers?.FirstOrDefault() as ImageTileLayer;
 			var baseDateTime = val.BaseDateTime ?? throw new Exception("BaseTime が取得できません");
 			var validDateTime = val.ValidDateTime ?? throw new Exception("ValidTime が取得できません");
-			MapDisplayParameter = MapDisplayParameter with { BaseLayers = [new ImageTileLayer(new RadarImageTileProvider(Puller, CacheService, baseDateTime, validDateTime))] };
+			MapDisplayParameter = MapDisplayParameter with { BaseLayers = [new ImageTileLayer(new RadarImageTileProvider(Puller, CacheService, baseDateTime, validDateTime, Config.Drill.RadarBaseUrl))] };
 			oldLayer?.Provider.Dispose();
 
-			var url = $"https://www.jma.go.jp/bosai/jmatile/data/nowc/{baseDateTime:yyyyMMddHHmm00}/none/{validDateTime:yyyyMMddHHmm00}/surf/hrpns_nd/data.geojson?id=hrpns_nd";
+			var url = $"{Config.Drill.RadarBaseUrl}/bosai/jmatile/data/nowc/{baseDateTime:yyyyMMddHHmm00}/none/{validDateTime:yyyyMMddHHmm00}/surf/hrpns_nd/data.geojson?id=hrpns_nd";
 			// 同じデータを読み直さない
 			if (url == _appliedNodataUrl)
 				return;

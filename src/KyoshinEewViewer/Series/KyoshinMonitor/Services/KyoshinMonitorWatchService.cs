@@ -200,7 +200,8 @@ public class KyoshinMonitorWatchService
 		// 訓練検証: 実強震モニタへ接続せず、ローカル模擬ストリームで観測点を駆動する
 		if (DrillOnly)
 		{
-			if (Config.Drill.EnableStationStream)
+			var lpgmMode = Config.KyoshinMonitor.ReceiveMode == KyoshinEewViewerConfiguration.KyoshinMonitorConfig.Mode.Lmoni;
+			if (lpgmMode ? Config.Drill.EnableLpgmMonitor : Config.Drill.EnableStationStream)
 				await TimerElapsedTraining(time);
 			return;
 		}
@@ -684,6 +685,10 @@ public class KyoshinMonitorWatchService
 		return new SKColor(170, 0, 0);
 	}
 
+	// 長周期階級相当値（0〜4）を表示色用の震度換算値にする
+	private static double LpgmToIntensity(double lg)
+		=> lg <= 0.05 ? -2.0 : 1.5 + lg;
+
 	private async Task TimerElapsedTraining(DateTime time)
 	{
 		if ((DateTime.Now - _trainingLastFetch).TotalMilliseconds < 900)
@@ -694,7 +699,8 @@ public class KyoshinMonitorWatchService
 		LastElapsedDelayedTime = time;
 		try
 		{
-			var api = Config.Drill.StationBaseUrl;
+			var lpgmMode = Config.KyoshinMonitor.ReceiveMode == KyoshinEewViewerConfiguration.KyoshinMonitorConfig.Mode.Lmoni;
+			var api = lpgmMode ? Config.Drill.LpgmBaseUrl : Config.Drill.StationBaseUrl;
 			var json = await TrainingHttp.GetStringAsync(api + "/stations.json");
 			using var doc = JsonDocument.Parse(json);
 			var root = doc.RootElement;
@@ -704,8 +710,10 @@ public class KyoshinMonitorWatchService
 				? scenarioTime : time;
 			if (displayTime != time)
 				TimerService.ReportScenarioTime(displayTime);
+			// 長周期地震動モニタ表示では4番目の長周期階級相当値を震度換算して使う
 			var src = root.GetProperty("points").EnumerateArray()
-				.Select(e => (Lat: e[0].GetDouble(), Lon: e[1].GetDouble(), V: e[2].GetDouble()))
+				.Select(e => (Lat: e[0].GetDouble(), Lon: e[1].GetDouble(),
+					V: lpgmMode && e.GetArrayLength() > 3 ? LpgmToIntensity(e[3].GetDouble()) : e[2].GetDouble()))
 				.ToArray();
 			// 緯度0.1度グリッドで近傍探索
 			var grid = new System.Collections.Generic.Dictionary<(int, int), System.Collections.Generic.List<int>>();
@@ -748,7 +756,8 @@ public class KyoshinMonitorWatchService
 		catch (Exception ex)
 		{
 			Logger.LogDebug(ex, "模擬観測点ストリーム取得失敗");
-			UpdateWarningMessage("強震モニタに接続できません。");
+			UpdateWarningMessage(Config.KyoshinMonitor.ReceiveMode == KyoshinEewViewerConfiguration.KyoshinMonitorConfig.Mode.Lmoni
+				? "長周期地震動モニタに接続できません。" : "強震モニタに接続できません。");
 			RealtimeDataUpdated?.Invoke((time, ShakeDetectionEngine.Points!, []));
 		}
 	}

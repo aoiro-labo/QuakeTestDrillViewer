@@ -66,12 +66,11 @@ public class DrillTelegramPublisher(ILogger<DrillTelegramPublisher> logger, Kyos
 					var category = Categorize(xml);
 					if (!byCategory.TryGetValue(category, out var list))
 						continue;
-					var m = System.Text.RegularExpressions.Regex.Match(xml, "<Title>([^<]+)</Title>");
-					var title = m.Success ? m.Groups[1].Value : "訓練電文（模擬）";
-					list.Add(new DrillTelegram($"drill-history-{list.Count}-{title}", title, xml));
+					var title = ExtractTitle(xml);
+					list.Add(new DrillTelegram(TelegramKey(xml, title), title, xml));
 				}
 				foreach (var (category, list) in byCategory)
-					OnHistoryTelegramArrived("模擬接続（疑似電文）", category, list.ToArray());
+					OnHistoryTelegramArrived("防災情報XML", category, list.ToArray());
 				return;
 			}
 			catch (OperationCanceledException) { return; }
@@ -84,7 +83,7 @@ public class DrillTelegramPublisher(ILogger<DrillTelegramPublisher> logger, Kyos
 		}
 		// 取得できなくても空履歴で初期化を完了させる
 		foreach (var category in categories)
-			OnHistoryTelegramArrived("模擬接続（疑似電文）", category, []);
+			OnHistoryTelegramArrived("防災情報XML", category, []);
 	}
 
 	// 予報電文の本文にも警戒区域の区分名「緊急地震速報（警報）」が含まれるため、
@@ -185,15 +184,40 @@ public class DrillTelegramPublisher(ILogger<DrillTelegramPublisher> logger, Kyos
 			return;
 		}
 		var category = Categorize(xml);
-		var key = $"drill-{DateTime.Now:yyyyMMddHHmmssfff}";
 		// Telegram.Title は Control/Title と一致させる（受信側の種別判定に使われる）
+		var title = ExtractTitle(xml);
+		OnTelegramArrived(category, new DrillTelegram(TelegramKey(xml, title), title, xml));
+	}
+
+	// Telegram.Title は Control/Title（最初のTitle要素）と一致させる
+	private static string ExtractTitle(string xml)
+	{
 		var m = System.Text.RegularExpressions.Regex.Match(xml, "<Title>([^<]+)</Title>");
-		var title = m.Success ? m.Groups[1].Value : "訓練電文（模擬）";
-		OnTelegramArrived(category, new DrillTelegram(key, title, xml));
+		return m.Success ? m.Groups[1].Value : "震源・震度に関する情報";
+	}
+
+	// 同じ電文が履歴とSSEの両方から届いても重複処理しないよう、
+	// イベントID・電文名・報番・発表時刻から安定したキーを作る
+	private static string TelegramKey(string xml, string title)
+	{
+		static string Extract(string xml, string tag)
+		{
+			var m = System.Text.RegularExpressions.Regex.Match(xml, $"<{tag}>([^<]+)</{tag}>");
+			return m.Success ? m.Groups[1].Value : "";
+		}
+		return $"drill-{Extract(xml, "EventID")}-{title}-{Extract(xml, "Serial")}-{Extract(xml, "ReportDateTime")}";
+	}
+
+	// 発表時刻（ReportDateTime）を到着時刻として保持し、履歴の並び替えで
+	// 震度速報が震源・震度に関する情報より後にならないようにする
+	private static DateTime ReportTime(string xml)
+	{
+		var m = System.Text.RegularExpressions.Regex.Match(xml, "<ReportDateTime>([^<]+)</ReportDateTime>");
+		return m.Success && DateTimeOffset.TryParse(m.Groups[1].Value, out var t) ? t.DateTime : DateTime.Now;
 	}
 
 	private class DrillTelegram(string key, string title, string xml)
-		: Telegram(key, title, key, DateTime.Now)
+		: Telegram(key, title, key, ReportTime(xml))
 	{
 		public override Task<Stream> GetBodyAsync()
 			=> Task.FromResult<Stream>(new MemoryStream(Encoding.UTF8.GetBytes(xml)));

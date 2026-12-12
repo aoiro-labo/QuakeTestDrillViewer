@@ -181,6 +181,78 @@
                     <NumericUpDown Value="{Binding Config.Drill.AxisEndpoint.Port}" IsEnabled="{Binding Config.Drill.AxisEndpoint.UseCustomPort}" Minimum="1" Maximum="65535" Width="180" VerticalAlignment="Stretch" />
                 </ui:FASettingsExpander.Footer>
             </ui:FASettingsExpander>
+            <ui:FASettingsExpander Header="長周期地震動モニタ" Description="模擬接続先から長周期地震動モニタの観測点データを受け取ります">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf1e6;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <ToggleSwitch IsChecked="{Binding Config.Drill.EnableLpgmMonitor}" OnContent="有効" OffContent="無効" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+            <ui:FASettingsExpander Header="長周期地震動モニタの接続先" Description="この経路だけ接続先を変えられます">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf0c1;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <ComboBox SelectedIndex="{Binding Config.Drill.LpgmEndpoint.Mode}" Width="180" VerticalAlignment="Stretch">
+                        <ComboBoxItem Content="共通を使う" />
+                        <ComboBoxItem Content="ポートだけ変える" />
+                        <ComboBoxItem Content="ホストもポートも変える" />
+                    </ComboBox>
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+            <ui:FASettingsExpander Header="長周期地震動モニタのホスト" IsVisible="{Binding Config.Drill.LpgmEndpoint.UseCustomHost}" Description="ホストもポートも変える場合に使います">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf0c1;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <TextBox Text="{Binding Config.Drill.LpgmEndpoint.Host}" IsEnabled="{Binding Config.Drill.LpgmEndpoint.UseCustomHost}" Width="180" VerticalAlignment="Stretch" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+            <ui:FASettingsExpander Header="長周期地震動モニタのポート" IsVisible="{Binding Config.Drill.LpgmEndpoint.UseCustomPort}" Description="ポートを変える場合に使います">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf1e6;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <NumericUpDown Value="{Binding Config.Drill.LpgmEndpoint.Port}" IsEnabled="{Binding Config.Drill.LpgmEndpoint.UseCustomPort}" Minimum="1" Maximum="65535" Width="180" VerticalAlignment="Stretch" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+            <ui:FASettingsExpander Header="雨雲レーダー" Description="模擬接続先から雨雲レーダーのタイルを受け取ります">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf1e6;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <ToggleSwitch IsChecked="{Binding Config.Drill.EnableRadar}" OnContent="有効" OffContent="無効" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+            <ui:FASettingsExpander Header="雨雲レーダーの接続先" Description="この経路だけ接続先を変えられます">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf0c1;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <ComboBox SelectedIndex="{Binding Config.Drill.RadarEndpoint.Mode}" Width="180" VerticalAlignment="Stretch">
+                        <ComboBoxItem Content="共通を使う" />
+                        <ComboBoxItem Content="ポートだけ変える" />
+                        <ComboBoxItem Content="ホストもポートも変える" />
+                    </ComboBox>
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+            <ui:FASettingsExpander Header="雨雲レーダーのホスト" IsVisible="{Binding Config.Drill.RadarEndpoint.UseCustomHost}" Description="ホストもポートも変える場合に使います">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf0c1;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <TextBox Text="{Binding Config.Drill.RadarEndpoint.Host}" IsEnabled="{Binding Config.Drill.RadarEndpoint.UseCustomHost}" Width="180" VerticalAlignment="Stretch" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+            <ui:FASettingsExpander Header="雨雲レーダーのポート" IsVisible="{Binding Config.Drill.RadarEndpoint.UseCustomPort}" Description="ポートを変える場合に使います">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf1e6;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <NumericUpDown Value="{Binding Config.Drill.RadarEndpoint.Port}" IsEnabled="{Binding Config.Drill.RadarEndpoint.UseCustomPort}" Minimum="1" Maximum="65535" Width="180" VerticalAlignment="Stretch" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
             <ui:FASettingsExpander Header="電文の更新・履歴" Description="模擬接続先から電文の更新と履歴を受け取ります">
                 <ui:FASettingsExpander.IconSource>
                     <ui:FAFontIconSource Glyph="&#xf0e7;" FontFamily="{StaticResource IconFont}" />

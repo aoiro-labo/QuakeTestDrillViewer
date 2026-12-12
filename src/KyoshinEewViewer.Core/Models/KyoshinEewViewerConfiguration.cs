@@ -478,6 +478,10 @@ public partial class KyoshinEewViewerConfiguration : ObservableObject, IWindowPl
 		public partial bool EnableSseHistory { get; set; } = true;
 		[ObservableProperty]
 		public partial bool EnableAxis { get; set; } = true;
+		[ObservableProperty]
+		public partial bool EnableLpgmMonitor { get; set; } = true;
+		[ObservableProperty]
+		public partial bool EnableRadar { get; set; } = true;
 		// 表示時刻の同期。0: 自動（模擬接続のシナリオ時刻を優先し、無ければ手動設定、無ければ実時刻）
 		// 1: 手動設定 / 2: 実時刻
 		[ObservableProperty]
@@ -500,6 +504,10 @@ public partial class KyoshinEewViewerConfiguration : ObservableObject, IWindowPl
 		public partial MockEndpointConfig SseHistoryEndpoint { get; set; } = new();
 		[ObservableProperty]
 		public partial MockEndpointConfig AxisEndpoint { get; set; } = new();
+		[ObservableProperty]
+		public partial MockEndpointConfig LpgmEndpoint { get; set; } = new();
+		[ObservableProperty]
+		public partial MockEndpointConfig RadarEndpoint { get; set; } = new();
 
 		[JsonIgnore]
 		public string MockBaseUrl => BuildBaseUrl(MockHost, MockPort);
@@ -513,6 +521,10 @@ public partial class KyoshinEewViewerConfiguration : ObservableObject, IWindowPl
 		public string SseHistoryBaseUrl => ResolveBaseUrl(SseHistoryEndpoint);
 		[JsonIgnore]
 		public string AxisBaseUrl => ResolveBaseUrl(AxisEndpoint);
+		[JsonIgnore]
+		public string LpgmBaseUrl => ResolveBaseUrl(LpgmEndpoint);
+		[JsonIgnore]
+		public string RadarBaseUrl => ResolveBaseUrl(RadarEndpoint);
 
 		private string ResolveBaseUrl(MockEndpointConfig? endpoint) => endpoint?.Mode switch
 		{
