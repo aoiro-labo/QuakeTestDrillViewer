@@ -1,0 +1,115 @@
+using Microsoft.Extensions.Logging;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Net.Http;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace KyoshinEewViewer.Services.TelegramPublishers.Yuresou;
+
+/// <summary>
+/// 揺想 Yuresou の訓練報API（127.0.0.1:8765）のSSEを受ける検証用Publisher。
+/// 環境変数 YURESOU_TRAINING=1 のときだけ有効。Status=訓練 の電文以外は破棄する。
+/// </summary>
+public class YuresouTelegramPublisher(ILogger<YuresouTelegramPublisher> logger) : TelegramPublisher
+{
+	private ILogger Logger { get; } = logger;
+	private CancellationTokenSource? Cts { get; set; }
+	private static bool Enabled =>
+		Environment.GetEnvironmentVariable("YURESOU_TRAINING") == "1";
+	private static string BaseUrl =>
+		Environment.GetEnvironmentVariable("YURESOU_TRAINING_API") ?? "http://127.0.0.1:8765";
+
+	public override Task InitializeAsync() => Task.CompletedTask;
+
+	public override Task<InformationCategory[]> GetSupportedCategoriesAsync()
+		=> Task.FromResult(Enabled
+			? new[]
+			{
+				InformationCategory.Earthquake,
+				InformationCategory.EewForecast,
+				InformationCategory.EewWarning,
+				InformationCategory.Tsunami,
+			}
+			: Array.Empty<InformationCategory>());
+
+	public override void Start(InformationCategory[] categories)
+	{
+		if (!Enabled || Cts != null)
+			return;
+		Cts = new CancellationTokenSource();
+		_ = Task.Run(() => SubscribeAsync(Cts.Token));
+	}
+
+	public override void Stop(InformationCategory[] categories)
+	{
+		Cts?.Cancel();
+		Cts = null;
+	}
+
+	private async Task SubscribeAsync(CancellationToken token)
+	{
+		using var client = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
+		while (!token.IsCancellationRequested)
+		{
+			try
+			{
+				Logger.LogInformation("Yuresou訓練報APIへ接続します: {Url}/events", BaseUrl);
+				using var response = await client.GetAsync(
+					$"{BaseUrl}/events", HttpCompletionOption.ResponseHeadersRead, token);
+				response.EnsureSuccessStatusCode();
+				using var reader = new StreamReader(
+					await response.Content.ReadAsStreamAsync(token), Encoding.UTF8);
+				var data = new StringBuilder();
+				while (!token.IsCancellationRequested)
+				{
+					var line = await reader.ReadLineAsync(token);
+					if (line == null)
+						break;
+					if (line.Length == 0)
+					{
+						if (data.Length > 0)
+							Dispatch(data.ToString());
+						data.Clear();
+					}
+					else if (line.StartsWith("data:"))
+						data.AppendLine(line[5..].TrimStart());
+				}
+			}
+			catch (OperationCanceledException) { return; }
+			catch (Exception ex)
+			{
+				Logger.LogWarning(ex, "Yuresou訓練報API接続失敗。5秒後に再接続します");
+				try { await Task.Delay(5000, token); }
+				catch (OperationCanceledException) { return; }
+			}
+		}
+	}
+
+	private void Dispatch(string xml)
+	{
+		// 訓練電文以外は受け付けない（実運用との混同防止）
+		if (!xml.Contains("<Status>訓練</Status>"))
+		{
+			Logger.LogWarning("訓練以外の電文を破棄しました");
+			return;
+		}
+		var category =
+			xml.Contains("VXSE43") || xml.Contains("緊急地震速報（警報）") ? InformationCategory.EewWarning :
+			xml.Contains("VXSE45") || xml.Contains("緊急地震速報（予報）") ? InformationCategory.EewForecast :
+			xml.Contains("VTSE41") || xml.Contains("津波警報") ? InformationCategory.Tsunami :
+			InformationCategory.Earthquake;
+		var key = $"yuresou-{DateTime.Now:yyyyMMddHHmmssfff}";
+		OnTelegramArrived(category, new YuresouTelegram(key, "訓練電文（Yuresou）", xml));
+	}
+
+	private class YuresouTelegram(string key, string title, string xml)
+		: Telegram(key, title, key, DateTime.Now)
+	{
+		public override Task<Stream> GetBodyAsync()
+			=> Task.FromResult<Stream>(new MemoryStream(Encoding.UTF8.GetBytes(xml)));
+		public override void Cleanup() { }
+	}
+}

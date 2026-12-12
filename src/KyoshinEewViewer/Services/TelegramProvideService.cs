@@ -2,6 +2,7 @@ using KyoshinEewViewer.Core;
 using KyoshinEewViewer.Services.TelegramPublishers;
 using KyoshinEewViewer.Services.TelegramPublishers.Dmdata;
 using KyoshinEewViewer.Services.TelegramPublishers.JmaXml;
+using KyoshinEewViewer.Services.TelegramPublishers.Yuresou;
 
 using System;
 using System.Collections.Concurrent;
@@ -20,6 +21,7 @@ public class TelegramProvideService : IDisposable
 	/// </summary>
 	public static Type[] DefaultPublisherTypes { get; } =
 	[
+		typeof(YuresouTelegramPublisher),
 		typeof(DmdataRedundantTelegramPublisher),
 		typeof(JmaXmlTelegramPublisher),
 	];
