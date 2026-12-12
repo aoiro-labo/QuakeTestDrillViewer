@@ -20,7 +20,7 @@ namespace KyoshinEewViewer.ViewModels;
 
 public partial class DebugWindowViewModel : ViewModelBase, IDisposable
 {
-	public string Title => "デバッグウィンドウ [訓練用]";
+	public string Title => "デバッグウィンドウ KEVi 訓練版";
 
 	public KyoshinEewViewerConfiguration Config { get; }
 

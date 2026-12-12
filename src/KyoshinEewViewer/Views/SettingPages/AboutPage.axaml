@@ -11,7 +11,7 @@
     <ScrollViewer>
         <HeaderedContentControl>
             <HeaderedContentControl.Header>
-                <TextBlock Text="KyoshinEewViewer for ingen" FontSize="24" FontFamily="{DynamicResource MainMediumFont}" />
+                <TextBlock Text="KEVi 訓練版" FontSize="24" FontFamily="{DynamicResource MainMediumFont}" />
             </HeaderedContentControl.Header>
             <control:MarkdownViewer Margin="2" HorizontalAlignment="Stretch" Source="avares://KyoshinEewViewer/Assets/AboutText.md" />
         </HeaderedContentControl>

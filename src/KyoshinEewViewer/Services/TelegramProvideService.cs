@@ -425,8 +425,6 @@ public class TelegramProvideService : IDisposable
 	/// </summary>
 	public async Task ResetDrillDisplayAsync()
 	{
-		if (Environment.GetEnvironmentVariable("KEVI_DRILL") != "1")
-			return;
 		foreach (var (category, subscribers) in Subscribers)
 		{
 			foreach (var s in subscribers)

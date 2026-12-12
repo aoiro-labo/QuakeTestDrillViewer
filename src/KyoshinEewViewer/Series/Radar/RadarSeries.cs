@@ -75,7 +75,7 @@ public partial class RadarSeries : SeriesBase
 		{
 			AutomaticDecompression = DecompressionMethods.All
 		});
-		Client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", $"KEVi_{Utils.Version};twitter@ingen084");
+		Client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", $"KEViDrill_{Utils.Version}");
 		Puller = new RadarImagePuller(AppLog.Create<RadarImagePuller>(), Client, CacheService);
 
 		BorderLayer = new RadarNodataBorderLayer();

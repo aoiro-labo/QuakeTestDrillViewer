@@ -421,7 +421,7 @@ public partial class KyoshinEewViewerConfiguration : ObservableObject, IWindowPl
 	public partial DmdataConfig Dmdata { get; set; } = new();
 	public partial class DmdataConfig : ObservableObject
 	{
-		public const string DefaultOAuthClientId = "CId._xg46xWbfdrOqxN7WtwNfBUL3fhKLH9roksSfV8RV3Nj";
+		public const string DefaultOAuthClientId = "";
 		[ObservableProperty]
 		public partial string OAuthClientId { get; set; } = DefaultOAuthClientId;
 		[ObservableProperty]

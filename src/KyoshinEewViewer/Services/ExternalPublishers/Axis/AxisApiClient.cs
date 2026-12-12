@@ -15,7 +15,7 @@ public class AxisApiClient
 
 	public AxisApiClient()
 	{
-		HttpClient.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", $"KEVi_{Utils.Version};twitter@ingen084");
+		HttpClient.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", $"KEViDrill_{Utils.Version}");
 	}
 
 	public async Task<string[]> GetServers()

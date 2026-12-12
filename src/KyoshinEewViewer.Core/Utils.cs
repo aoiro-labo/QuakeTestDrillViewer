@@ -100,7 +100,7 @@ public static class Utils
 				.ToString()
 	};
 
-	public static bool IsAppRunning => Environment.GetEnvironmentVariable("KEVI_DRILL") == "1"
+	public static bool IsAppRunning => true
 		? Process.GetProcessesByName("KyoshinEewViewer.Desktop").Count(p => p.Responding) > 1
 		: Process.GetProcessesByName("KyoshinEewViewer").Count(p => p.Responding) > 1;
 

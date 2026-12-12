@@ -1,7 +1,7 @@
 ## [AXIS](https://axis.prioris.jp/)とは
 
 WebSocketを利用してリアルタイムに地震情報や気象情報などを配信するサービスです。(無料)  
-KyoshinEewViewer for ingen ではデフォルトの状態で[防災情報XML(PULL型)](http://xml.kishou.go.jp/xmlpull.html)を使用して地震情報の受信を行いますが、この方法では発表から受信までに**1～3分程度**ラグが発生します。  
+KEVi 訓練版 ではデフォルトの状態で[防災情報XML(PULL型)](http://xml.kishou.go.jp/xmlpull.html)を使用して地震情報の受信を行いますが、この方法では発表から受信までに**1～3分程度**ラグが発生します。  
 AXIS を使用することで**数秒程度**に抑えることができます。
 
 ### 現在対応しているチャンネル

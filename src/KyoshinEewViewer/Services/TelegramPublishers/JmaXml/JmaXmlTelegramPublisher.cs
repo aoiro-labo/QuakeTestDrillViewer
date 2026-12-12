@@ -18,7 +18,7 @@ public class JmaXmlTelegramPublisher : TelegramPublisher
 {
 	// 訓練検証時はローカルの模擬フィードへ向け、気象庁へは接続しない
 	private KyoshinEewViewer.Core.Models.KyoshinEewViewerConfiguration? Config { get; set; }
-	private string FeedBaseUrl => Environment.GetEnvironmentVariable("KEVI_DRILL") == "1" && Config != null
+	private string FeedBaseUrl => true && Config != null
 		? Config.Drill.JmaXmlBaseUrl + "/jmaxml/feed/"
 		: Environment.GetEnvironmentVariable("KEVI_JMA_FEED_BASE_URL") ?? "https://www.data.jma.go.jp/developer/xml/feed/";
 	// 定期取得が連続してこの回数失敗したら、受信できていない状態にする
@@ -93,7 +93,7 @@ public class JmaXmlTelegramPublisher : TelegramPublisher
 		FixedFeedBaseUrl = feedBaseUrl == "https://www.data.jma.go.jp/developer/xml/feed/" ? null : feedBaseUrl;
 		RecoveryCheckTimer = timeProvider.CreateTimer(_ => _ = CheckRecoveryAsync(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
 
-		Client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", $"KEVi_{Utils.Version};twitter@ingen084");
+		Client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", $"KEViDrill_{Utils.Version}");
 		timer.TimerElapsed += async t =>
 		{
 			if (LastElapsedTime > t)
@@ -170,7 +170,7 @@ public class JmaXmlTelegramPublisher : TelegramPublisher
 	private (DateTimeOffset time, InformationCategory[] result)? SupportedCategoryCache { get; set; } = null;
 	public async override Task<InformationCategory[]> GetSupportedCategoriesAsync()
 	{
-		if (Environment.GetEnvironmentVariable("KEVI_DRILL") == "1" && Config?.Drill.EnableJmaXmlFeed == false)
+		if (true && Config?.Drill.EnableJmaXmlFeed == false)
 			return [];
 		// キャッシュの有効期限は10秒間
 		if (SupportedCategoryCache is (DateTimeOffset, not null) cache && cache.time > TimeProvider.GetUtcNow().AddSeconds(-10))
@@ -320,7 +320,7 @@ public class JmaXmlTelegramPublisher : TelegramPublisher
 	/// </summary>
 	private async Task FetchFeedAsync(JmaXmlType type, FeedContext context, bool useLongFeed, bool supressNotification)
 	{
-		if (Environment.GetEnvironmentVariable("KEVI_DRILL") == "1" && Config?.Drill.EnableJmaXmlFeed == false)
+		if (true && Config?.Drill.EnableJmaXmlFeed == false)
 			return;
 		using var request = new HttpRequestMessage(HttpMethod.Get, useLongFeed ? Feeds[type].LongFeed : Feeds[type].ShortFeed);
 

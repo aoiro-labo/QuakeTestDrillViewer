@@ -126,7 +126,7 @@ public partial class KyoshinImageMapViewModel : ObservableObject
 				DateTime.Now.AddMinutes(-1),
 				CurrentImageType);
 
-			var imageData = await _httpClient.GetByteArrayAsync(imageUrl);
+			var imageData = await Task.FromException<byte[]>(new InvalidOperationException("訓練専用派生のため実データの取得は行いません"));
 			KyoshinImage = SKBitmap.Decode(imageData);
 		}
 		catch (Exception ex)
@@ -142,8 +142,7 @@ public partial class KyoshinImageMapViewModel : ObservableObject
 	{
 		try
 		{
-			var backgroundUrl = "http://www.kmoni.bosai.go.jp/data/map_img/CommonImg/base_map_w.gif";
-			var imageData = await _httpClient.GetByteArrayAsync(backgroundUrl);
+			var imageData = await Task.FromException<byte[]>(new InvalidOperationException("訓練専用派生のため実データの取得は行いません"));
 			BackgroundImage = SKBitmap.Decode(imageData);
 
 			// 画像サイズ情報の更新

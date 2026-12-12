@@ -32,7 +32,7 @@ namespace KyoshinEewViewer.ViewModels;
 
 public partial class MainViewModel : ViewModelBase
 {
-	public string Title { get; } = "KyoshinEewViewer for ingen [訓練用]";
+	public string Title { get; } = "KEVi 訓練版";
 
 	[ObservableProperty]
 	public partial string Version { get; set; } = "?";

@@ -31,7 +31,7 @@ public static class LoggingAdapter
 		// メモリ内ログプロバイダーを作成
 		InMemoryProvider = new InMemoryLoggerProvider(maxLogCount: 1000);
 
-		var sendCrashReport = !RuntimeInformation.RuntimeIdentifier.Contains("wasm") && config.Update.SendCrashReport;
+		var sendCrashReport = false; // 訓練専用派生のためクラッシュレポート送信は無効
 		Factory = LoggerFactory.Create(builder =>
 		{
 			builder.AddProvider(InMemoryProvider);
@@ -44,7 +44,7 @@ public static class LoggingAdapter
 			if (sendCrashReport)
 				builder.AddSentry(o =>
 				{
-					o.Dsn = "https://565aa07785854f1aabdaac930c1a483f@sentry.ingen084.net/2";
+					o.Dsn = "";
 					o.TracesSampleRate = 0.01; // 1% 送信する
 					o.IsGlobalModeEnabled = true;
 #if DEBUG

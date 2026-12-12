@@ -18,7 +18,7 @@ namespace KyoshinEewViewer.Updater;
 public partial class MainWindow : Window
 {
 	private HttpClient Client { get; } = new();
-	private const string GithubReleasesUrl = "https://api.github.com/repos/ingen084/KyoshinEewViewerIngen/releases";
+	private const string GithubReleasesUrl = "https://api.github.com/repos/aoiro-labo/KyoshinEewViewerIngen/releases";
 	private string UpdateDirectory { get; set; } = "../";
 	private const string SettingsFileName = "config.json";
 
@@ -38,7 +38,7 @@ public partial class MainWindow : Window
 	{
 		InitializeComponent();
 
-		Client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "KEViUpdater;" + Utils.Version);
+		Client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "KEViDrillUpdater;" + Utils.Version);
 		CloseButton.Tapped += (s, e) => Close();
 		DoUpdate();
 	}
@@ -113,11 +113,11 @@ public partial class MainWindow : Window
 			}
 
 			// エラー情報の収集が有効な場合だけSentryを初期化する
-			if (config.Update.SendCrashReport)
+			if (false) // 訓練専用派生のためクラッシュレポート送信は無効
 			{
 				sentry = SentrySdk.Init(o =>
 				{
-					o.Dsn = "https://5bb942b42f6f4c63ab50a1d429ff69bf@sentry.ingen084.net/3";
+					o.Dsn = "";
 					o.AutoSessionTracking = true;
 				});
 				SentrySdk.ConfigureScope(s =>

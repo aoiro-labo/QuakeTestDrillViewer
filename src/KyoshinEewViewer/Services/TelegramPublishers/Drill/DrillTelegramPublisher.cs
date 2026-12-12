@@ -13,14 +13,14 @@ namespace KyoshinEewViewer.Services.TelegramPublishers.Drill;
 
 /// <summary>
 /// 疑似電文の模擬配信API（127.0.0.1:8765）のSSEを受ける検証用Publisher。
-/// 環境変数 KEVI_DRILL=1 のときだけ有効。Status=訓練 の電文以外は破棄する。
+/// 訓練専用のため常時有効。Status=訓練 の電文以外は破棄する。
 /// </summary>
 public class DrillTelegramPublisher(ILogger<DrillTelegramPublisher> logger, KyoshinEewViewer.Core.Models.KyoshinEewViewerConfiguration config) : TelegramPublisher
 {
 	private ILogger Logger { get; } = logger;
 	private CancellationTokenSource? Cts { get; set; }
 	private bool Enabled =>
-		Environment.GetEnvironmentVariable("KEVI_DRILL") == "1" && config.Drill.EnableSseHistory;
+		true && config.Drill.EnableSseHistory;
 	private string BaseUrl => config.Drill.SseHistoryBaseUrl;
 
 	public override Task InitializeAsync() => Task.CompletedTask;

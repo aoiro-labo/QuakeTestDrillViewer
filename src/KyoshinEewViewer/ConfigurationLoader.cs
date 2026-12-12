@@ -9,6 +9,7 @@ namespace KyoshinEewViewer;
 
 public static class ConfigurationLoader
 {
+	private static readonly bool DrillOnly = true; // 訓練専用
 	private static JsonSerializerOptions ConfigSerializeOption { get; } = new()
 	{
 		Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
@@ -157,7 +158,7 @@ public static class ConfigurationLoader
 	{
 		try
 		{
-			if (Environment.GetEnvironmentVariable("KEVI_DRILL") != "1")
+			if (!DrillOnly)
 				return;
 			var target = PlatformDirectories.ApplicationData;
 			if (File.Exists(Path.Combine(target, "config.json")))

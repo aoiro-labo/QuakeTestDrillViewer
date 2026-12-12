@@ -1,12 +1,7 @@
-# KyoshinEewViewer for ingen [訓練用]
+# KEVi 訓練版
 
 > [!WARNING]
-> 本リポジトリは本家 KyoshinEewViewer for ingen の訓練・検証を目的とした派生です。
-
-### 起動モードと接続先
-
-- 訓練モード（`KEVI_DRILL=1`を指定して起動）: ローカルの模擬接続で疑似電文（訓練電文のみ）を受信します。実サービスへは接続しません。
-- 通常モード（`KEVI_DRILL`未指定で起動）: 通常のKEViと同様に実サービスへ接続できます。
+> 本リポジトリは本家 KyoshinEewViewer for ingen の訓練・検証を目的とした派生です。訓練専用で、ローカルの模擬接続で疑似電文（訓練電文のみ）を受信します。実サービスへは接続しません。
 
 ### 注意事項
 
@@ -17,13 +12,13 @@
 <img src="kevi_icon.png" width="128">
 </p>
 
-![downloads-latest](https://img.shields.io/github/downloads/ingen084/KyoshinEewViewerIngen/latest/total)
-![downloads-pre](https://img.shields.io/github/downloads-pre/ingen084/KyoshinEewViewerIngen/latest/total)
-![downloads-total](https://img.shields.io/github/downloads/ingen084/KyoshinEewViewerIngen/total)
+![downloads-latest](https://img.shields.io/github/downloads/aoiro-labo/KyoshinEewViewerIngen/latest/total)
+![downloads-pre](https://img.shields.io/github/downloads-pre/aoiro-labo/KyoshinEewViewerIngen/latest/total)
+![downloads-total](https://img.shields.io/github/downloads/aoiro-labo/KyoshinEewViewerIngen/total)
 
 ## 概要
 
-**KyoshinEewViewer for ingen** は、日本のリアルタイム地震監視アプリケーションです。強震ネットワークの観測データや気象庁からの緊急地震速報・地震情報を統合し、包括的な地震監視システムを提供します。
+**KEVi 訓練版**は、KyoshinEewViewer for ingen をもとにした訓練・検証専用の派生です。強震ネットワークの観測データや気象庁からの緊急地震速報・地震情報を統合し、包括的な地震監視システムを提供します。
 
 ### 主な機能
 
@@ -52,7 +47,7 @@
 ## インストール・使用方法
 
 ### リリース版のダウンロード
-[GitHub Releases](https://github.com/ingen084/KyoshinEewViewerIngen/releases)から最新版をダウンロードしてください。
+[GitHub Releases](https://github.com/aoiro-labo/KyoshinEewViewerIngen/releases)から最新版をダウンロードしてください。
 
 ### 自動更新機能
 
@@ -67,7 +62,7 @@
 
 ```bash
 # リポジトリのクローン（サブモジュール含む）
-git clone --recursive https://github.com/ingen084/KyoshinEewViewerIngen.git
+git clone --recursive https://github.com/aoiro-labo/KyoshinEewViewerIngen.git
 cd KyoshinEewViewerIngen
 
 # サブモジュールの初期化（既存リポジトリの場合）
@@ -159,9 +154,9 @@ dotnet test tests/KyoshinEewViewer.DCReportParser.Tests/
 
 ## リンク
 
-- **公式リポジトリ**: https://github.com/ingen084/KyoshinEewViewerIngen
-- **リリース版ダウンロード**: https://github.com/ingen084/KyoshinEewViewerIngen/releases
-- **イシュー報告**: https://github.com/ingen084/KyoshinEewViewerIngen/issues
+- **本家リポジトリ**: https://github.com/ingen084/KyoshinEewViewerIngen
+- **この派生のリポジトリ**: https://github.com/aoiro-labo/KyoshinEewViewerIngen
+- **リリース版ダウンロード**: https://github.com/aoiro-labo/KyoshinEewViewerIngen/releases
+- **イシュー報告**: https://github.com/aoiro-labo/KyoshinEewViewerIngen/issues
 - **行動規範**: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
-- **開発の支援 (pixivFANBOX)**: https://ingen084.fanbox.cc
 - **開発ドキュメント**: [CLAUDE.md](CLAUDE.md)

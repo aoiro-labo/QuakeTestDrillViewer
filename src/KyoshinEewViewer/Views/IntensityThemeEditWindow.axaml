@@ -10,7 +10,7 @@
         x:Class="KyoshinEewViewer.Views.IntensityThemeEditWindow"
         x:DataType="models:IntensityTheme"
         d:DataContext="{x:Static models:IntensityTheme.Standard}"
-        Title="震度アイコンテーマ編集 [訓練用]" WindowStartupLocation="CenterOwner"
+        Title="震度アイコンテーマ編集 KEVi 訓練版" WindowStartupLocation="CenterOwner"
         Background="{DynamicResource MainBackgroundColor}" Foreground="{DynamicResource MainForegroundColor}">
     <Window.Styles>
         <Style Selector="Label">

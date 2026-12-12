@@ -24,6 +24,7 @@ namespace KyoshinEewViewer.Series.KyoshinMonitor.Services;
 
 public class KyoshinMonitorWatchService
 {
+	private static readonly bool DrillOnly = true; // 訓練専用
 	private static HttpClient? _httpClient;
 	private static WarmSocketPool? _socketPool;
 	private static HttpRequestDiagnostics? _httpDiagnostics;
@@ -196,7 +197,7 @@ public class KyoshinMonitorWatchService
 			return;
 
 		// 訓練検証: 実強震モニタへ接続せず、ローカル模擬ストリームで観測点を駆動する
-		if (Environment.GetEnvironmentVariable("KEVI_DRILL") == "1")
+		if (DrillOnly)
 		{
 			if (Config.Drill.EnableStationStream)
 				await TimerElapsedTraining(time);

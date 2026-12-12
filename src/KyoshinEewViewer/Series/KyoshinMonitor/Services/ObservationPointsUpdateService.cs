@@ -18,7 +18,7 @@ namespace KyoshinEewViewer.Series.KyoshinMonitor.Services;
 /// </summary>
 public partial class ObservationPointsUpdateService : ObservableObject
 {
-	private const string GithubReleasesUrl = "https://api.github.com/repos/ingen084/kyoshin-monitor-observation-points/releases";
+	private const string GithubReleasesUrl = "";
 	private const string AssetFileName = "intensity-points-v2.kmop";
 	private const string BuiltinAssetPath = "avares://KyoshinEewViewer/Assets/observation-points.kmop";
 
@@ -40,7 +40,7 @@ public partial class ObservationPointsUpdateService : ObservableObject
 	{
 		Logger = logger;
 		Config = config;
-		Client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "KEVi;" + Utils.Version);
+		Client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "KEViDrill;" + Utils.Version);
 	}
 
 	/// <summary>
@@ -73,17 +73,7 @@ public partial class ObservationPointsUpdateService : ObservableObject
 			return _cachedObservationPoints;
 
 		// 自動更新が有効な場合、更新チェックを実行
-		if (Config.KyoshinMonitor.AutoUpdateObservationPoints)
-		{
-			try
-			{
-				await CheckAndUpdateAsync();
-			}
-			catch (Exception ex)
-			{
-				Logger.LogWarning(ex, "観測点情報の更新チェックに失敗しました");
-			}
-		}
+		// 訓練専用派生のため観測点データの自動更新は無効
 
 		// 最新のデータを読み込み
 		_cachedObservationPoints = await LoadLatestDataAsync();

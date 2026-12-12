@@ -21,6 +21,7 @@ namespace KyoshinEewViewer.Services.TelegramPublishers.Dmdata;
 
 public class DmdataRedundantTelegramPublisher : TelegramPublisher, IDisposable
 {
+	private static readonly bool DrillOnly = true; // 訓練専用
 	/// <summary>
 	/// 接続状態が変更されたときに発生するイベント
 	/// </summary>
@@ -206,8 +207,8 @@ public class DmdataRedundantTelegramPublisher : TelegramPublisher, IDisposable
 		Config = config;
 		CacheService = cacheService;
 		ClientBuilder = clientBuilder
-			.Referrer(new Uri("https://www.ingen084.net/"))
-			.UserAgent($"KEVi_{Utils.Version};@ingen084");
+			.Referrer(new Uri("https://github.com/aoiro-labo/KyoshinEewViewerIngen"))
+			.UserAgent($"KEViDrill_{Utils.Version}");
 		CredentialFactory = credentialFactory;
 
 		ConnectionManager = new DmdataConnectionManager(AppLog.Create<DmdataConnectionManager>(), createSocketController);
@@ -395,7 +396,7 @@ public class DmdataRedundantTelegramPublisher : TelegramPublisher, IDisposable
 	public override Task InitializeAsync()
 	{
 		// 訓練検証時はローカルの模擬DM-D.S.S（セルフホスト）へ接続する
-		if (Environment.GetEnvironmentVariable("KEVI_DRILL") == "1")
+		if (DrillOnly)
 		{
 			var api = Config.Drill.DmdataBaseUrl;
 			Config.Dmdata.ApiBaseUrl = api + "/dmdata";
@@ -476,7 +477,7 @@ public class DmdataRedundantTelegramPublisher : TelegramPublisher, IDisposable
 	private IDmdataV2ApiClient BuildApiClient(OAuthCredential credential)
 	{
 		// 訓練検証時は模擬サーバー向けダミー認証（実OAuthへは行かない）
-		var builder = Environment.GetEnvironmentVariable("KEVI_DRILL") == "1"
+		var builder = true
 			? ClientBuilder.UseApiKey("drill-mock")
 			: ClientBuilder.UseOAuth(credential);
 		if (!string.IsNullOrWhiteSpace(Config.Dmdata.ApiBaseUrl))
@@ -493,7 +494,7 @@ public class DmdataRedundantTelegramPublisher : TelegramPublisher, IDisposable
 			ClientBuilder.HttpClient,
 			Config.Dmdata.OAuthClientId,
 			RequiredScope.Concat(AdditionalScope).ToArray(),
-			"KyoshinEewViewer for ingen",
+			"KEVi 訓練版",
 			UrlOpener.OpenUrl,
 			token: cancellationToken);
 		Credential = credentials;
@@ -511,7 +512,7 @@ public class DmdataRedundantTelegramPublisher : TelegramPublisher, IDisposable
 
 	public async override Task<InformationCategory[]> GetSupportedCategoriesAsync()
 	{
-		if (Environment.GetEnvironmentVariable("KEVI_DRILL") == "1" && !Config.Drill.EnableDmdata)
+		if (true && !Config.Drill.EnableDmdata)
 			return [];
 		if (Credential == null)
 			return [];

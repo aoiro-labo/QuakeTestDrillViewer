@@ -1,15 +1,7 @@
-## 問い合わせ先
+## この派生について
 
-[Twitter @ingen084](https://twitter.com/ingen084/)  
-[Fediverse @ingen084@ingen.work](https://ingen.work/@ingen084/)  
-[Mail ingen188@gmail.com](mailto:ingen188@gmail.com)  
-[GitHub](https://github.com/ingen084/KyoshinEewViewerIngen)  
-[問い合わせ･サポート Discordサーバー](https://discord.gg/9FjmNWq)
-
-## 開発の支援
-
-[pixivFANBOX](https://ingen084.fanbox.cc) で開発の支援を受け付けています。  
-支援いただいたお金は検証環境や開発に使用させていただきます。
+KEVi 訓練版は [KyoshinEewViewer for ingen](https://github.com/ingen084/KyoshinEewViewerIngen) をもとにしています。訓練・検証専用で、実サービスへは接続しません。
+派生のリポジトリ: [aoiro-labo/KyoshinEewViewerIngen](https://github.com/aoiro-labo/KyoshinEewViewerIngen)
 
 ## 揺れの到達予想円について
 

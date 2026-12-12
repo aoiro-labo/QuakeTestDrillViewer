@@ -40,18 +40,18 @@ public partial class UpdateCheckService : ObservableObject
 	public event Action<VersionInfo[]?>? Updated;
 
 
-	private const string UpdateCheckUrl = "https://svs.ingen084.net/kyoshineewviewer/updates.json";
+	private const string UpdateCheckUrl = "";
 #if INTEGRATION_TEST
 	// 結合テストビルド専用: 環境変数でモックサーバーへ差し替えられるようにする
 	private static readonly string GithubReleasesUrl =
-		Environment.GetEnvironmentVariable("KEVI_UPDATE_API_URL") ?? "https://api.github.com/repos/ingen084/KyoshinEewViewerIngen/releases";
+		Environment.GetEnvironmentVariable("KEVI_UPDATE_API_URL") ?? "https://api.github.com/repos/aoiro-labo/KyoshinEewViewerIngen/releases";
 	private static bool IsEndpointOverridden
 		=> Environment.GetEnvironmentVariable("KEVI_UPDATE_API_URL") != null;
 	// 結合テスト時は統計用リクエストを本番サーバーへ送らない
 	private static string? BuildStatisticsUrl => IsEndpointOverridden ? null : UpdateCheckUrl;
 #else
-	private const string GithubReleasesUrl = "https://api.github.com/repos/ingen084/KyoshinEewViewerIngen/releases";
-	private const string BuildStatisticsUrl = UpdateCheckUrl;
+	private const string GithubReleasesUrl = "https://api.github.com/repos/aoiro-labo/KyoshinEewViewerIngen/releases";
+	private const string? BuildStatisticsUrl = null;
 #endif
 
 	// RIDとGitHub Releasesアセット名のマッピング
@@ -102,11 +102,11 @@ public partial class UpdateCheckService : ObservableObject
 		ExecutablePath = executablePath;
 		ProcessId = processId;
 		Shutdown = shutdown;
-		Client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "KEVi;" + Utils.Version);
+		Client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "KEViDrill;" + Utils.Version);
 		CheckUpdateTask = new Timer(async s =>
 		{
 			// 訓練検証ビルドでは更新通知を出さない
-			if (!config.Update.Enable || Environment.GetEnvironmentVariable("KEVI_DRILL") == "1")
+			if (!config.Update.Enable || true)
 				return;
 
 			try

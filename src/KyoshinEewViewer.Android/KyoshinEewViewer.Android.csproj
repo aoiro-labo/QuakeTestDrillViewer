@@ -6,7 +6,7 @@
         <TargetFramework>net11.0-android</TargetFramework>
         <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
         <Nullable>enable</Nullable>
-        <ApplicationId>net.ingen084.kyoshineewviewer</ApplicationId>
+        <ApplicationId>net.aoiro.kevidrill</ApplicationId>
         <ApplicationVersion>1</ApplicationVersion>
         <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
         <AndroidPackageFormat>apk</AndroidPackageFormat>

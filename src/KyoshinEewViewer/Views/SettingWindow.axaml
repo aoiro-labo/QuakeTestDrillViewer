@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:view="using:KyoshinEewViewer.Views"
         xmlns:vm="using:KyoshinEewViewer.ViewModels"
 		xmlns:ui="using:FluentAvalonia.UI.Controls"
 		xmlns:uip="using:FluentAvalonia.UI.Controls.Primitives"
@@ -104,6 +105,7 @@
             <x:Double x:Key="NavigationViewItemOnLeftIconBoxHeight">24</x:Double>
         </ResourceDictionary>
     </Window.Resources>
+    <Panel>
     <ui:FANavigationView Name="SettingNavigationView"
                        AlwaysShowHeader="False"
 					   IsSettingsVisible="False"
@@ -118,4 +120,6 @@
         <ContentControl Background="{DynamicResource MainBackgroundColor}"
                   Content="{Binding #SettingNavigationView.((series:ISettingPage)SelectedItem).DisplayControl}"/>
     </ui:FANavigationView>
+        <view:DrillWatermark />
+    </Panel>
 </Window>

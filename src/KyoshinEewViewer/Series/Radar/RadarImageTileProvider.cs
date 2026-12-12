@@ -59,7 +59,7 @@ public class RadarImageTileProvider(RadarImagePuller puller, InformationCacheSer
 			return false;
 
 		// 重複リクエスト防止はFetchImage側でやるので気軽に投げる
-		Puller.FetchImage(this, loc, url);
+		// 訓練専用派生のため実データの取得は行わない
 		Dw("fetch");
 		return false;
 	}

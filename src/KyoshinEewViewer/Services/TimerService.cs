@@ -71,7 +71,7 @@ public partial class TimerService
 		Config = config;
 		Logger = logger;
 		HttpClient = new HttpClient { Timeout = TimeSpan.FromMilliseconds(1000) };
-		HttpClient.DefaultRequestHeaders.TryAddWithoutValidation("UserAgent", "KEViFallback");
+		HttpClient.DefaultRequestHeaders.TryAddWithoutValidation("UserAgent", "KEViDrillFallback");
 
 		RegularlyTimer = new Timer(s =>
 		{
@@ -162,19 +162,7 @@ public partial class TimerService
 		if (!Config.NetworkTime.EnableFallbackHttp)
 			return null;
 
-		try
-		{
-			var sw = Stopwatch.StartNew();
-			var match = TimeRegex().Match(HttpClient.GetStringAsync("https://svs.ingen084.net/time/").Result);
-			sw.Stop();
-			var dt = new DateTime(1970, 1, 1, 9, 0, 0).AddSeconds(double.Parse(match.Groups[1].Value));
-			dt += sw.Elapsed / 2; // 取得時間/2 を足すことによって通信のラグを考慮する
-			return dt;
-		}
-		catch (Exception ex)
-		{
-			Logger.LogWarning(ex, "HTTPによる時刻同期に失敗");
-		}
+		// 訓練専用派生のためHTTP時刻取得は無効
 		return null;
 	}
 

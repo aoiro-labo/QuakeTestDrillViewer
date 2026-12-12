@@ -11,6 +11,7 @@ namespace KyoshinEewViewer.Services.ExternalPublishers.Axis;
 
 public partial class AxisInformationProvider : ObservableObject
 {
+	private static readonly bool DrillOnly = true; // 訓練専用
 	private ILogger Logger { get; }
 	private KyoshinEewViewerConfiguration Config { get; }
 
@@ -153,7 +154,7 @@ public partial class AxisInformationProvider : ObservableObject
 	private bool IsConnecting { get; set; }
 	private async void Connect()
 	{
-		if (Environment.GetEnvironmentVariable("KEVI_DRILL") == "1")
+		if (DrillOnly)
 			return;
 		if (IsConnecting || WebSocketConnection.IsConnected)
 			return;

@@ -15,7 +15,7 @@ async Task OpenFile()
 {
 	var header = new ReplayFileHeader
 	{
-		SoftwareName = "KyoshinEewViewerIngen-EarthquakeReplayFilePacker",
+		SoftwareName = "KEViDrill-EarthquakeReplayFilePacker",
 		CompressionMode = ReplayFileCompressionMode.GZip,
 	};
 	var data = new List<ReplayData>();
@@ -568,7 +568,7 @@ async Task SaveHourlyFile(string directory, DateTime hour, List<ReplayData> data
 
 	var header = new ReplayFileHeader
 	{
-		SoftwareName = "KyoshinEewViewerIngen-EarthquakeReplayFilePacker",
+		SoftwareName = "KEViDrill-EarthquakeReplayFilePacker",
 		CompressionMode = ReplayFileCompressionMode.GZip,
 		StartTime = data.Min(d => d.Time),
 		EndTime = data.Max(d => d.Time),
@@ -587,14 +587,14 @@ async Task ImportDmdataEewTelegram(List<ReplayData> data)
 		var builder = DmdataApiClientBuilder.Default;
 		var credential = await SimpleOAuthAuthenticator.AuthorizationAsync(
 			builder.HttpClient,
-			"CId.OyFl1d9-Q9ov2sTRwh9Wkk7xzrM1ANyxMnDLmsN7zWvt",
+			"",
 			["eew.get.forecast", "eew.get.realtime", "eew.get.warning", "gd.earthquake", "gd.eew", "telegram.data", "telegram.get.earthquake", "telegram.list"],
-			"KyoshinEewViewerIngen-EarthquakeReplayFilePacker",
+			"KEViDrill-EarthquakeReplayFilePacker",
 			url => Console.WriteLine($"以下の URL にアクセスして認証を行ってください。\n{url}")
 		);
 		try
 		{
-			var client = builder.UseOAuth(credential).UserAgent("KyoshinEewViewerIngen-EarthquakeReplayFilePacker").BuildV2ApiClient();
+			var client = builder.UseOAuth(credential).UserAgent("KEViDrill-EarthquakeReplayFilePacker").BuildV2ApiClient();
 
 			var minTime = data.Min(d => d.Time);
 			var maxTime = data.Max(d => d.Time);

@@ -8,7 +8,7 @@ namespace KyoshinEewViewer.Services.ExternalPublishers.Axis;
 public class AxisSettingPage : ISettingPage
 {
 	public bool IsVisible => true;
-	public bool IsDrillMode => Environment.GetEnvironmentVariable("KEVI_DRILL") == "1";
+	public bool IsDrillMode => true;
 
 	public string? Icon => null;
 

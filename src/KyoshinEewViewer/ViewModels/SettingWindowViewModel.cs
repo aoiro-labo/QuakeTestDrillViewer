@@ -87,7 +87,7 @@ public partial class SettingWindowViewModel : ViewModelBase
 
 	private ILogger Logger { get; }
 	private TelegramProvideService TelegramProvideService { get; }
-	public bool IsDrillMode => Environment.GetEnvironmentVariable("KEVI_DRILL") == "1";
+	public bool IsDrillMode => true;
 	public async void ResetDrillDisplay() => await TelegramProvideService.ResetDrillDisplayAsync();
 
 	private ISettingPage _selectedSettingPage;
@@ -242,7 +242,7 @@ public partial class SettingWindowViewModel : ViewModelBase
 #endif
 	}
 
-	public string Title { get; } = "設定 - KyoshinEewViewer for ingen [訓練用]";
+	public string Title { get; } = "設定 - KEVi 訓練版";
 
 	[ObservableProperty]
 	public partial bool IsDebug { get; set; }
@@ -392,7 +392,7 @@ public partial class SettingWindowViewModel : ViewModelBase
 		}
 	}
 	public void OpenWorkflowPage()
-		=> UrlOpener.OpenUrl("https://github.com/ingen084/KyoshinEewViewerIngen/blob/develop/workflow-guide.md");
+		=> UrlOpener.OpenUrl("https://github.com/aoiro-labo/KyoshinEewViewerIngen/blob/drill-only/workflow-guide.md");
 
 
 	[ObservableProperty]

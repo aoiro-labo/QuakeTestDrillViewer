@@ -13,5 +13,8 @@
     <Window.KeyBindings>
         <KeyBinding Gesture="Shift+Ctrl+I" Command="{Binding ShowDebugWindow}" />
     </Window.KeyBindings>
-	<view:MainView Name="MainView" />
+	<Panel>
+		<view:MainView Name="MainView" />
+		<view:DrillWatermark />
+	</Panel>
 </Window>
