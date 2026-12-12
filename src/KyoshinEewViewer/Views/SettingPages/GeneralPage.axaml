@@ -23,7 +23,7 @@
         </Style>
     </UserControl.Styles>
     <ScrollViewer>
-        <StackPanel>
+        <StackPanel Margin="0,0,0,10">
             <TextBlock Text="外観" FontWeight="Bold" Margin="10,20,10,5" />
             <ui:FASettingsExpander Header="ウィンドウテーマ" Description="全体的な配色">
                 <ui:FASettingsExpander.IconSource>
