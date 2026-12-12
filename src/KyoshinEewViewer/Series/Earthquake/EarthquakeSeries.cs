@@ -500,7 +500,9 @@ public partial class EarthquakeSeries : SeriesBase
 			}
 
 			MapDisplayParameter = MapDisplayParameter with { CustomColorMap = colorMap };
-			ObservationIntensityGroups = pointGroups.OrderByDescending(g => GetIntensityOrder(g.Intensity)).ToArray();
+			// 長周期など震度一覧を持たない電文で既存の震度リストを消さない
+			if (report.Control.Title is "震源・震度に関する情報" or "震度速報")
+				ObservationIntensityGroups = pointGroups.OrderByDescending(g => GetIntensityOrder(g.Intensity)).ToArray();
 		}
 
 		// 震央座標を取得して描画優先度が震央に近い順になるようにソート
