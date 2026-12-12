@@ -37,6 +37,11 @@ public partial class EewTelegramSubscriber : ObservableObject
 			InformationCategory.EewForecast,
 			(s, t) =>
 			{
+				// 訓練表示リセット時はEEW状態も明示的に消す（履歴通知では消えないため）
+				if (s.Contains("リセット"))
+				{
+					EewController.EndTraining(Timer.CurrentTime);
+				}
 				// 有効になった
 				Enabled = true;
 				IsDisconnected = false;
@@ -145,6 +150,10 @@ public partial class EewTelegramSubscriber : ObservableObject
 			InformationCategory.EewWarning,
 			(s, t) =>
 			{
+				if (s.Contains("リセット"))
+				{
+					EewController.EndTraining(Timer.CurrentTime);
+				}
 				WarningOnlyEnabled = !Enabled;
 				// 予報を受信している場合、切断の表示は予報の受信状態に合わせる
 				if (!Enabled)
