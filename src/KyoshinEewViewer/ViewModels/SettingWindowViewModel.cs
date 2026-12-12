@@ -86,6 +86,9 @@ public partial class SettingWindowViewModel : ViewModelBase
 	public ISubWindowsService? SubWindowService { get; }
 
 	private ILogger Logger { get; }
+	private TelegramProvideService TelegramProvideService { get; }
+	public bool IsTrainingMode => Environment.GetEnvironmentVariable("YURESOU_TRAINING") == "1";
+	public async void ResetTrainingDisplay() => await TelegramProvideService.ResetTrainingDisplayAsync();
 
 	private ISettingPage _selectedSettingPage;
 	public ISettingPage SelectedSettingPage
@@ -112,6 +115,7 @@ public partial class SettingWindowViewModel : ViewModelBase
 		WorkflowService workflowService,
 		VoicevoxService voicevoxService,
 		ILogger<SettingWindowViewModel> logger,
+		TelegramProvideService telegramProvideService,
 		DmdataSettingPage dmdataPage,
 		AxisSettingPage axisPage,
 		FeedbackSettingPage feedbackPage,
@@ -126,6 +130,7 @@ public partial class SettingWindowViewModel : ViewModelBase
 		SubWindowService = subWindowService;
 
 		Logger = logger;
+		TelegramProvideService = telegramProvideService;
 
 		Series = SeriesController.AllSeries.Select(s => new SeriesViewModel(s, Config)).ToArray();
 

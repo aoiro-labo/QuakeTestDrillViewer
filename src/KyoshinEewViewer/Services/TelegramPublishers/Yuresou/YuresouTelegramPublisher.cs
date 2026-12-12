@@ -93,6 +93,14 @@ public class YuresouTelegramPublisher(ILogger<YuresouTelegramPublisher> logger) 
 		xml.Contains("VTSE41") || xml.Contains("VTSE51") || xml.Contains("津波警報") ? InformationCategory.Tsunami :
 		InformationCategory.Earthquake;
 
+	/// <summary>表示リセット後に模擬側の履歴を再取得して表示を戻す</summary>
+	public void RefreshHistory(InformationCategory[] categories)
+	{
+		if (!Enabled || Cts == null)
+			return;
+		_ = Task.Run(() => FetchHistoryAsync(categories, Cts.Token));
+	}
+
 	public override void Stop(InformationCategory[] categories)
 	{
 		Cts?.Cancel();

@@ -416,6 +416,28 @@ public class TelegramProvideService : IDisposable
 	/// <param name="sourceSwitched">購読開始時･情報ソース変更時に呼ばれる</param>
 	/// <param name="arrived">情報受信時に呼ばれる</param>
 	/// <param name="failed">ソース失効時に呼ばれる</param>
+	/// <summary>
+	/// 訓練検証用: 全カテゴリの表示状態と履歴を強制リセットし、
+	/// 模擬側（Yuresou訓練報API）の履歴再取得で表示を戻す。実サービスには触らない。
+	/// </summary>
+	public async Task ResetTrainingDisplayAsync()
+	{
+		if (Environment.GetEnvironmentVariable("YURESOU_TRAINING") != "1")
+			return;
+		foreach (var (category, subscribers) in Subscribers)
+		{
+			foreach (var s in subscribers)
+			{
+				try { await s.SourceSwitched("Yuresou訓練（リセット）", []); }
+				catch (Exception ex) { Logger.LogError(ex, "表示リセット時にサブスクライバーで例外が発生しました。"); }
+			}
+		}
+		var categories = Subscribers.Where(s => s.Value.Count != 0).Select(s => s.Key).ToArray();
+		foreach (var publisher in Publishers.OfType<YuresouTelegramPublisher>())
+			publisher.RefreshHistory(categories);
+		Logger.LogInformation("訓練表示を強制リセットしました");
+	}
+
 	public void Subscribe(
 		InformationCategory category,
 		Func<string, Telegram[], Task> sourceSwitched,

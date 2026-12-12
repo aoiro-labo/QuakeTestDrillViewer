@@ -258,6 +258,12 @@
                     <ToggleSwitch IsChecked="{Binding Config.Update.SendCrashReport}" OnContent="する" OffContent="しない" />
                 </ui:FASettingsExpander.Footer>
             </ui:FASettingsExpander>
+            <TextBlock Text="Yuresou訓練検証" FontWeight="Bold" Margin="10,20,10,5" IsVisible="{Binding IsTrainingMode}" />
+            <ui:FASettingsExpander Header="表示内容の強制リセット" Description="地震・津波・EEW等の表示状態と履歴を消去し、模擬側の履歴を再取得します" IsVisible="{Binding IsTrainingMode}">
+                <ui:FASettingsExpander.Footer>
+                    <Button Content="強制リセット" Command="{Binding ResetTrainingDisplay}" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
         </StackPanel>
     </ScrollViewer>
 </UserControl>
