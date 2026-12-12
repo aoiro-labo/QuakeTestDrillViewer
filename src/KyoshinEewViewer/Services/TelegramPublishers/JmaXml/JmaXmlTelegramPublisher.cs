@@ -16,13 +16,11 @@ namespace KyoshinEewViewer.Services.TelegramPublishers.JmaXml;
 
 public class JmaXmlTelegramPublisher : TelegramPublisher
 {
-#if INTEGRATION_TEST
-	// 結合テストビルド専用: 環境変数でモックサーバーへ差し替えられるようにする
+	// 訓練検証時はYuresouの模擬フィードへ向け、気象庁へは接続しない
 	private static readonly string DefaultFeedBaseUrl =
-		Environment.GetEnvironmentVariable("KEVI_JMA_FEED_BASE_URL") ?? "https://www.data.jma.go.jp/developer/xml/feed/";
-#else
-	private const string DefaultFeedBaseUrl = "https://www.data.jma.go.jp/developer/xml/feed/";
-#endif
+		Environment.GetEnvironmentVariable("YURESOU_TRAINING") == "1"
+			? (Environment.GetEnvironmentVariable("YURESOU_TRAINING_API") ?? "http://127.0.0.1:8765") + "/jmaxml/feed/"
+			: Environment.GetEnvironmentVariable("KEVI_JMA_FEED_BASE_URL") ?? "https://www.data.jma.go.jp/developer/xml/feed/";
 	// 定期取得が連続してこの回数失敗したら、受信できていない状態にする
 	private const int MaxPollFailCount = 3;
 	// 受信できなくなったあと、再び受信できるかを確認する間隔の上限
