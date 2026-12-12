@@ -186,6 +186,13 @@ public class KyoshinMonitorWatchService
 		if (ShakeDetectionEngine.Points == null)
 			return;
 
+		// Yuresou訓練検証: 実強震モニタへ接続せず、ローカル模擬ストリームで観測点を駆動する
+		if (Environment.GetEnvironmentVariable("YURESOU_TRAINING") == "1")
+		{
+			await TimerElapsedTraining(time);
+			return;
+		}
+
 		// 時刻が変化したときのみ
 		if (LastElapsedDelayedTime != time)
 			Stopwatch.Restart();
@@ -635,5 +642,94 @@ public class KyoshinMonitorWatchService
 
 		public static EewFetchResult Failed(string reason, Exception? exception = null)
 			=> new(false, null, exception == null ? reason : $"{reason} ({exception.Message})");
+	}
+
+	private static readonly HttpClient TrainingHttp = new() { Timeout = TimeSpan.FromSeconds(3) };
+	private DateTime _trainingLastFetch = DateTime.MinValue;
+
+	// 強震モニタのリアルタイム震度カラースケール（Yuresou側と同一の停止点）
+	private static SKColor TrainingIntensityColor(double v)
+	{
+		(double V, byte R, byte G, byte B)[] stops =
+		[
+			(-3.0, 0, 0, 205), (-2.0, 0, 72, 250), (-1.0, 0, 208, 139), (0.0, 63, 250, 54),
+			(1.0, 189, 255, 12), (2.0, 255, 255, 0), (3.0, 255, 221, 0), (4.0, 255, 144, 0),
+			(5.0, 255, 68, 0), (6.0, 245, 0, 0), (7.0, 170, 0, 0),
+		];
+		v = Math.Clamp(v, -3.0, 7.0);
+		for (var i = 1; i < stops.Length; i++)
+		{
+			if (v > stops[i].V) continue;
+			var f = (v - stops[i - 1].V) / (stops[i].V - stops[i - 1].V);
+			return new SKColor(
+				(byte)(stops[i - 1].R + (stops[i].R - stops[i - 1].R) * f),
+				(byte)(stops[i - 1].G + (stops[i].G - stops[i - 1].G) * f),
+				(byte)(stops[i - 1].B + (stops[i].B - stops[i - 1].B) * f));
+		}
+		return new SKColor(170, 0, 0);
+	}
+
+	private async Task TimerElapsedTraining(DateTime time)
+	{
+		if ((DateTime.Now - _trainingLastFetch).TotalMilliseconds < 900)
+			return;
+		_trainingLastFetch = DateTime.Now;
+		if (LastElapsedDelayedTime != time)
+			Stopwatch.Restart();
+		LastElapsedDelayedTime = time;
+		try
+		{
+			var api = Environment.GetEnvironmentVariable("YURESOU_TRAINING_API") ?? "http://127.0.0.1:8765";
+			var json = await TrainingHttp.GetStringAsync(api + "/stations.json");
+			using var doc = JsonDocument.Parse(json);
+			var root = doc.RootElement;
+			// 表示時刻はシナリオ時刻に合わせる
+			var displayTime = root.TryGetProperty("time", out var timeEl)
+				&& DateTime.TryParse(timeEl.GetString(), out var scenarioTime)
+				? scenarioTime : time;
+			var src = root.GetProperty("points").EnumerateArray()
+				.Select(e => (Lat: e[0].GetDouble(), Lon: e[1].GetDouble(), V: e[2].GetDouble()))
+				.ToArray();
+			// 緯度0.1度グリッドで近傍探索
+			var grid = new System.Collections.Generic.Dictionary<(int, int), System.Collections.Generic.List<int>>();
+			for (var i = 0; i < src.Length; i++)
+			{
+				var key = ((int)Math.Floor(src[i].Lat * 10), (int)Math.Floor(src[i].Lon * 10));
+				if (!grid.TryGetValue(key, out var list))
+					grid[key] = list = [];
+				list.Add(i);
+			}
+			foreach (var point in ShakeDetectionEngine.Points!)
+			{
+				var lat = point.Location.Latitude;
+				var lon = point.Location.Longitude;
+				var best = double.MaxValue;
+				double? value = null;
+				for (var dLat = -1; dLat <= 1; dLat++)
+				for (var dLon = -1; dLon <= 1; dLon++)
+				{
+					var key = ((int)Math.Floor(lat * 10) + dLat, (int)Math.Floor(lon * 10) + dLon);
+					if (!grid.TryGetValue(key, out var list)) continue;
+					foreach (var i in list)
+					{
+						var d = (src[i].Lat - lat) * (src[i].Lat - lat)
+							+ (src[i].Lon - lon) * (src[i].Lon - lon);
+						if (d < best) { best = d; value = src[i].V; }
+					}
+				}
+				if (value is { } v && best < 0.01)
+					point.Update(TrainingIntensityColor(v), v);
+				else
+					point.Update(null, null);
+			}
+			UpdateWarningMessage("");
+			RealtimeDataUpdated?.Invoke((displayTime, ShakeDetectionEngine.Points!, []));
+		}
+		catch (Exception ex)
+		{
+			Logger.LogDebug(ex, "Yuresou観測点ストリーム取得失敗");
+			UpdateWarningMessage("Yuresou観測点ストリームに接続できません。");
+			RealtimeDataUpdated?.Invoke((time, ShakeDetectionEngine.Points!, []));
+		}
 	}
 }
