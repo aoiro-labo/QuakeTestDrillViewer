@@ -198,7 +198,7 @@ public partial class SettingWindowViewModel : ViewModelBase
 		SettingPages = [
 			UpdatePage,
 			new BasicSettingPage<GeneralPage>("\xf53f", "外観･基本設定", []),
-			new BasicSettingPage<DrillPage>("\xf0c1", "模擬接続", [dmdataPage]) { IsVisible = IsDrillMode },
+			new BasicSettingPage<DrillPage>("\xf0c1", "模擬接続", [dmdataPage, axisPage]) { IsVisible = IsDrillMode },
 			new BasicSettingPage<FeaturePage>("\xf085", "機能設定", []),
 			new BasicSettingPage<NotifyPage>("\xf075", "通知", []),
 			new BasicSettingPage<MultiWindowPage>("\xf2d2", "マルチウィンドウ", []),

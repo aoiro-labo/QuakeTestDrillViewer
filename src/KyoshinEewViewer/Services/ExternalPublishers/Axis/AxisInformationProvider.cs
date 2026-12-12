@@ -11,14 +11,11 @@ namespace KyoshinEewViewer.Services.ExternalPublishers.Axis;
 
 public partial class AxisInformationProvider : ObservableObject
 {
-	private static readonly bool DrillOnly = true; // 訓練専用
 	private ILogger Logger { get; }
 	private KyoshinEewViewerConfiguration Config { get; }
 
 	private AxisApiClient ApiClient { get; } = new AxisApiClient();
 	private AxisWebSocketConnection WebSocketConnection { get; }
-
-	private Timer JwtRefreshTimer { get; }
 
 	private double BackoffTime { get; set; } = 1;
 	private Timer ReconnectTimer { get; }
@@ -33,12 +30,6 @@ public partial class AxisInformationProvider : ObservableObject
 	private bool IsFeatureRequired { get; set; }
 
 	[ObservableProperty]
-	public partial AxisJwtPayload? CurrentPayload { get; private set; }
-
-	[ObservableProperty]
-	public partial string? PayloadErrorMessage { get; private set; }
-
-	[ObservableProperty]
 	public partial string? CurrentStatus { get; private set; } = "待機中";
 
 	public event Action<AxisWebSocketMessage>? MessageReceived;
@@ -48,7 +39,6 @@ public partial class AxisInformationProvider : ObservableObject
 		Logger = logger;
 		Config = config;
 
-		JwtRefreshTimer = new Timer(_ => CheckAndRefreshJwt(), null, Timeout.Infinite, Timeout.Infinite);
 		ReconnectTimer = new Timer(_ => TryReconnect(), null, Timeout.Infinite, Timeout.Infinite);
 
 		WebSocketConnection = new AxisWebSocketConnection(ApiClient);
@@ -65,15 +55,13 @@ public partial class AxisInformationProvider : ObservableObject
 		WebSocketConnection.Error += (message, canRetry) =>
 		{
 			CurrentStatus = message;
-			if (!canRetry)
-				Config.Axis.Enable = false;
 
 		};
 		WebSocketConnection.Disconnected += () =>
 		{
 			IsConnected = false;
 			CurrentStatus = "切断されました";
-			if (Config.Axis.Enable)
+			if (Config.Drill.EnableAxis)
 			{
 				CurrentStatus = $"切断されました。{BackoffTime:0}秒後に再接続を行います…";
 				ReconnectTimer.Change(TimeSpan.FromSeconds(BackoffTime), Timeout.InfiniteTimeSpan);
@@ -85,50 +73,26 @@ public partial class AxisInformationProvider : ObservableObject
 			MessageReceived?.Invoke(message);
 		};
 
-		Config.Axis.ObservePropertyChanged(x => x.Jwt).SubscribeLoggingErrors(jwt =>
-		{
-			if (string.IsNullOrWhiteSpace(jwt))
+		Observable.CombineLatest(
+				Config.Drill.ObservePropertyChanged(x => x.EnableAxis).AsUnitObservable(),
+				Config.Drill.ObservePropertyChanged(x => x.MockHost).AsUnitObservable(),
+				Config.Drill.ObservePropertyChanged(x => x.MockPort).AsUnitObservable(),
+				Config.Drill.AxisEndpoint.ObservePropertyChanged(x => x.Mode).AsUnitObservable(),
+				Config.Drill.AxisEndpoint.ObservePropertyChanged(x => x.Host).AsUnitObservable(),
+				Config.Drill.AxisEndpoint.ObservePropertyChanged(x => x.Port).AsUnitObservable())
+			.Skip(1)
+			.Throttle(TimeSpan.FromSeconds(1))
+			.SubscribeLoggingErrors(async _ =>
 			{
-				Config.Axis.Enable = false;
-				ApiClient.Jwt = null;
-				CurrentPayload = null;
-				PayloadErrorMessage = "トークンが入力されていません。";
-				return;
-			}
-			try
-			{
-				CurrentPayload = AxisJwtPayload.Parse(jwt);
-				ApiClient.Jwt = jwt;
-				if (DateTimeOffset.FromUnixTimeSeconds(CurrentPayload.Exp) < DateTimeOffset.UtcNow)
-				{
-					Config.Axis.Enable = false;
-					PayloadErrorMessage = "トークンの有効期限が切れています。";
-				}
+				if (!IsFeatureRequired)
+					return;
+				await WebSocketConnection.DisconnectAsync();
+				IsConnected = false;
+				if (Config.Drill.EnableAxis)
+					Connect();
 				else
-					PayloadErrorMessage = null;
-			}
-			catch (Exception ex)
-			{
-				Config.Axis.Enable = false;
-				CurrentPayload = null;
-				ApiClient.Jwt = null;
-				PayloadErrorMessage = ex.Message;
-			}
-		});
-
-		Config.Axis.ObservePropertyChanged(x => x.Enable).Throttle(TimeSpan.FromSeconds(1)).SubscribeLoggingErrors(enabled =>
-		{
-			if (!IsFeatureRequired)
-				return;
-
-			if (enabled)
-			{
-				Connect();
-				return;
-			}
-			// 無効化
-			Disconnect();
-		});
+					CurrentStatus = "この経路は無効になっています";
+			});
 	}
 
 	public void Initialize()
@@ -137,14 +101,16 @@ public partial class AxisInformationProvider : ObservableObject
 			return;
 
 		IsFeatureRequired = true;
-		if (Config.Axis.Enable)
+		if (Config.Drill.EnableAxis)
 			Connect();
+		else
+			CurrentStatus = "この経路は無効になっています";
 	}
 
 	private Random Random { get; } = new();
 	private void TryReconnect()
 	{
-		if (!Config.Axis.Enable)
+		if (!Config.Drill.EnableAxis)
 			return;
 		// 1.5倍～2.5倍の間で最大1時間までバックオフタイムを伸ばしていく
 		BackoffTime = Math.Min(BackoffTime * (1.5 + Random.NextDouble()), 3600);
@@ -154,8 +120,6 @@ public partial class AxisInformationProvider : ObservableObject
 	private bool IsConnecting { get; set; }
 	private async void Connect()
 	{
-		if (DrillOnly)
-			return;
 		if (IsConnecting || WebSocketConnection.IsConnected)
 			return;
 		try
@@ -163,8 +127,8 @@ public partial class AxisInformationProvider : ObservableObject
 			IsConnecting = true;
 			// 有効化
 			CurrentStatus = "接続中…";
+			ApiClient.BaseUrl = Config.Drill.AxisBaseUrl;
 			await WebSocketConnection.ConnectAsync();
-			JwtRefreshTimer.Change(TimeSpan.FromMinutes(1), TimeSpan.FromDays(1));
 		}
 		catch (Exception ex)
 		{
@@ -181,7 +145,6 @@ public partial class AxisInformationProvider : ObservableObject
 		try
 		{
 			CurrentStatus = "切断中…";
-			JwtRefreshTimer.Change(Timeout.Infinite, Timeout.Infinite);
 			ReconnectTimer.Change(Timeout.Infinite, Timeout.Infinite);
 			await WebSocketConnection.DisconnectAsync();
 			IsConnected = false;
@@ -193,35 +156,4 @@ public partial class AxisInformationProvider : ObservableObject
 		CurrentStatus = "切断しました";
 	}
 
-	public async void CheckAndRefreshJwt()
-	{
-		if (!Config.Axis.Enable || string.IsNullOrWhiteSpace(Config.Axis.Jwt))
-			return;
-
-		try
-		{
-			var payload = AxisJwtPayload.Parse(Config.Axis.Jwt);
-			// まだまだ余裕がある
-			if (payload.ExpDateTime - DateTimeOffset.UtcNow > TimeSpan.FromDays(5))
-				return;
-			// 間に合わなかった
-			if (payload.ExpDateTime <= DateTimeOffset.UtcNow)
-			{
-				PayloadErrorMessage = "トークンの有効期限が切れています。";
-				Config.Axis.Enable = false;
-				return;
-			}
-
-			Logger.LogInformation("トークンの有効期限が近づいているため、更新します。");
-			// トークンを更新
-			await ApiClient.RefreshJwt();
-			Config.Axis.Jwt = ApiClient.Jwt ?? throw new Exception("新しいトークンが取得できませんでした。");
-
-			Logger.LogInformation("トークンを更新しました。");
-		}
-		catch (Exception ex)
-		{
-			Logger.LogError(ex, "トークンの更新に失敗しました。");
-		}
-	}
 }

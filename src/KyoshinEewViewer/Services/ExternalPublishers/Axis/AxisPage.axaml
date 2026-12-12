@@ -2,14 +2,11 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-			 xmlns:app="clr-namespace:KyoshinEewViewer;assembly=KyoshinEewViewer"
-			 xmlns:core="clr-namespace:KyoshinEewViewer.Core;assembly=KyoshinEewViewer.Core"
-			 xmlns:controls="clr-namespace:KyoshinEewViewer.CustomControl;assembly=KyoshinEewViewer.CustomControl"
              xmlns:control="clr-namespace:KyoshinEewViewer.Controls;assembly=KyoshinEewViewer"
 			 xmlns:vm="using:KyoshinEewViewer.Services.ExternalPublishers.Axis"
 			 xmlns:ui="using:FluentAvalonia.UI.Controls"
-             mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="1800"
-             x:DataType="vm:AxisSettingPage"
+             mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="900"
+			 x:DataType="vm:AxisSettingPage"
              x:Class="KyoshinEewViewer.Services.ExternalPublishers.Axis.AxisPage">
     <UserControl.Styles>
         <Style Selector="Label">
@@ -24,11 +21,11 @@
         </Style>
     </UserControl.Styles>
     <ScrollViewer>
-        <StackPanel>
-            <Expander Header="AXIS とは" IsExpanded="True" Margin="5">
+        <StackPanel Margin="0,0,0,10">
+            <Expander Header="この経路について" IsExpanded="True" Margin="5">
                 <control:MarkdownViewer HorizontalAlignment="Stretch" Source="avares://KyoshinEewViewer/Assets/AxisAbout.md" />
             </Expander>
-            
+
             <TextBlock Text="状態" FontWeight="Bold" Margin="10,20,10,5" />
             <Border
                 Background="{DynamicResource ExpanderHeaderBackground}"
@@ -36,47 +33,14 @@
                 Padding="{DynamicResource SettingsExpanderItemPadding}"
                 BorderThickness="1" BorderBrush="#19000000"
                 CornerRadius="4" Margin="10,3,10,0">
-                <Grid ColumnDefinitions="45,*,auto" VerticalAlignment="Center">
+                <Grid ColumnDefinitions="45,*" VerticalAlignment="Center">
                     <ui:FAFontIcon Glyph="&#xf0c1;" FontFamily="{StaticResource IconFont}" FontSize="20" HorizontalAlignment="Left" />
                     <StackPanel Grid.Column="1">
                         <TextBlock Text="{Binding Client.CurrentStatus}" />
-                        <TextBlock Text="訓練モードではAXISへ接続しません。" IsVisible="{Binding IsDrillMode}" FontSize="12" Foreground="{DynamicResource SubForegroundColor}" />
-                        <TextBlock Text="AXIS が利用できる機能が有効になっていない場合は接続されません。" IsVisible="{Binding !IsDrillMode}" FontSize="12" Foreground="{DynamicResource SubForegroundColor}" />
+                        <TextBlock Text="接続先と有効・無効は模擬接続カテゴリで設定します" FontSize="12" Foreground="{DynamicResource SubForegroundColor}" />
                     </StackPanel>
                 </Grid>
             </Border>
-
-            
-            <ui:FASettingsExpander Header="接続情報" IsExpanded="True">
-                <ui:FASettingsExpander.IconSource>
-                    <ui:FAFontIconSource Glyph="&#xf1e6;" FontFamily="{StaticResource IconFont}" />
-                </ui:FASettingsExpander.IconSource>
-                <StackPanel>
-                    <TextBlock Text="アクセストークン" Margin="0,0,10,5" />
-                    <TextBox Text="{Binding Config.Axis.Jwt}" IsEnabled="{Binding !IsDrillMode}" Margin="10,0" TextWrapping="Wrap" />
-                </StackPanel>
-                <ui:FASettingsExpanderItem IsVisible="{Binding Client.CurrentPayload, Converter={x:Static ObjectConverters.IsNotNull}}">
-                    <StackPanel>
-                        <TextBlock Text="トークン情報" Margin="0,0,10,5" />
-                        <Grid ColumnDefinitions="auto,10,*" RowDefinitions="auto,auto,auto" Margin="10,0">
-                            <TextBlock Grid.Row="0" Text="ユーザー名:" />
-                            <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding Client.CurrentPayload.User.Id}" />
-                            
-                            <TextBlock Grid.Row="1" Text="チャンネル:" VerticalAlignment="Top" />
-                            <ItemsControl Grid.Row="1" Grid.Column="2" ItemsSource="{Binding Client.CurrentPayload.Channels}" />
-                            
-                            <TextBlock Grid.Row="2" Text="有効期限:" />
-                            <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding Client.CurrentPayload.ExpDateTime, StringFormat={}yyyy-MM-dd HH:mm:ss}" />
-                        </Grid>
-                    </StackPanel>
-                </ui:FASettingsExpanderItem>
-                <ui:FASettingsExpanderItem>
-                    <TextBlock Text="{Binding Client.PayloadErrorMessage}" IsVisible="{Binding Client.PayloadErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Foreground="{DynamicResource WarningForegroundColor}" Background="{DynamicResource WarningBackgroundColor}" />
-                    <ui:FASettingsExpanderItem.Footer>
-                        <CheckBox IsChecked="{Binding Config.Axis.Enable}" Content="受信開始" Padding="15,7" IsEnabled="{Binding !IsDrillMode}" />
-                    </ui:FASettingsExpanderItem.Footer>
-                </ui:FASettingsExpanderItem>
-            </ui:FASettingsExpander>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

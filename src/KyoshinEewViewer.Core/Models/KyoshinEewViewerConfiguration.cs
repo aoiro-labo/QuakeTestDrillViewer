@@ -476,6 +476,8 @@ public partial class KyoshinEewViewerConfiguration : ObservableObject, IWindowPl
 		public partial bool EnableJmaXmlFeed { get; set; } = true;
 		[ObservableProperty]
 		public partial bool EnableSseHistory { get; set; } = true;
+		[ObservableProperty]
+		public partial bool EnableAxis { get; set; } = true;
 		// 表示時刻の同期。0: 自動（模擬接続のシナリオ時刻を優先し、無ければ手動設定、無ければ実時刻）
 		// 1: 手動設定 / 2: 実時刻
 		[ObservableProperty]
@@ -496,6 +498,8 @@ public partial class KyoshinEewViewerConfiguration : ObservableObject, IWindowPl
 		public partial MockEndpointConfig JmaXmlEndpoint { get; set; } = new();
 		[ObservableProperty]
 		public partial MockEndpointConfig SseHistoryEndpoint { get; set; } = new();
+		[ObservableProperty]
+		public partial MockEndpointConfig AxisEndpoint { get; set; } = new();
 
 		[JsonIgnore]
 		public string MockBaseUrl => BuildBaseUrl(MockHost, MockPort);
@@ -507,6 +511,8 @@ public partial class KyoshinEewViewerConfiguration : ObservableObject, IWindowPl
 		public string JmaXmlBaseUrl => ResolveBaseUrl(JmaXmlEndpoint);
 		[JsonIgnore]
 		public string SseHistoryBaseUrl => ResolveBaseUrl(SseHistoryEndpoint);
+		[JsonIgnore]
+		public string AxisBaseUrl => ResolveBaseUrl(AxisEndpoint);
 
 		private string ResolveBaseUrl(MockEndpointConfig? endpoint) => endpoint?.Mode switch
 		{

@@ -11,7 +11,8 @@ public class AxisApiClient
 {
 	private HttpClient HttpClient { get; } = new HttpClient();
 
-	public string? Jwt { get; set; }
+	public string? Jwt { get; set; } = "drill-mock";
+	public string BaseUrl { get; set; } = "http://127.0.0.1:8765";
 
 	public AxisApiClient()
 	{
@@ -20,7 +21,7 @@ public class AxisApiClient
 
 	public async Task<string[]> GetServers()
 	{
-		using var request = new HttpRequestMessage(HttpMethod.Get, "https://axis.prioris.jp/api/server/list/");
+		using var request = new HttpRequestMessage(HttpMethod.Get, BaseUrl + "/axis/api/server/list/");
 		request.Headers.Add("Authorization", "Bearer " + Jwt);
 
 		using var response = await HttpClient.SendAsync(request);
@@ -35,19 +36,4 @@ public class AxisApiClient
 		return servers.Servers ?? throw new Exception("サーバー一覧が取得できません");
 	}
 
-	public async Task<string> RefreshJwt()
-	{
-		using var request = new HttpRequestMessage(HttpMethod.Get, "https://axis.prioris.jp/api/token/refresh/");
-		request.Headers.Add("Authorization", "Bearer " + Jwt);
-		using var response = await HttpClient.SendAsync(request);
-		if (!response.IsSuccessStatusCode)
-			throw new Exception("JWT のリフレッシュに失敗しました");
-
-		var json = await response.Content.ReadAsStringAsync();
-		var refreshResponse = JsonSerializer.Deserialize<RefreshTokenResponse>(json);
-		if (refreshResponse == null)
-			throw new Exception("レスポンスのパースに失敗しました");
-
-		return Jwt = refreshResponse.Token ?? throw new Exception("新しいトークンが取得できません");
-	}
 }

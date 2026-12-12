@@ -145,6 +145,42 @@
                     <NumericUpDown Value="{Binding Config.Drill.JmaXmlEndpoint.Port}" IsEnabled="{Binding Config.Drill.JmaXmlEndpoint.UseCustomPort}" Minimum="1" Maximum="65535" Width="180" VerticalAlignment="Stretch" />
                 </ui:FASettingsExpander.Footer>
             </ui:FASettingsExpander>
+            <ui:FASettingsExpander Header="AXIS" Description="模擬接続先からAXIS形式の緊急地震速報を受け取ります">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf1e6;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <ToggleSwitch IsChecked="{Binding Config.Drill.EnableAxis}" OnContent="有効" OffContent="無効" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+            <ui:FASettingsExpander Header="AXISの接続先" Description="この経路だけ接続先を変えられます">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf0c1;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <ComboBox SelectedIndex="{Binding Config.Drill.AxisEndpoint.Mode}" Width="180" VerticalAlignment="Stretch">
+                        <ComboBoxItem Content="共通を使う" />
+                        <ComboBoxItem Content="ポートだけ変える" />
+                        <ComboBoxItem Content="ホストもポートも変える" />
+                    </ComboBox>
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+            <ui:FASettingsExpander Header="AXISのホスト" IsVisible="{Binding Config.Drill.AxisEndpoint.UseCustomHost}" Description="ホストもポートも変える場合に使います">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf0c1;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <TextBox Text="{Binding Config.Drill.AxisEndpoint.Host}" IsEnabled="{Binding Config.Drill.AxisEndpoint.UseCustomHost}" Width="180" VerticalAlignment="Stretch" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+            <ui:FASettingsExpander Header="AXISのポート" IsVisible="{Binding Config.Drill.AxisEndpoint.UseCustomPort}" Description="ポートを変える場合に使います">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf1e6;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <NumericUpDown Value="{Binding Config.Drill.AxisEndpoint.Port}" IsEnabled="{Binding Config.Drill.AxisEndpoint.UseCustomPort}" Minimum="1" Maximum="65535" Width="180" VerticalAlignment="Stretch" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
             <ui:FASettingsExpander Header="電文の更新・履歴" Description="模擬接続先から電文の更新と履歴を受け取ります">
                 <ui:FASettingsExpander.IconSource>
                     <ui:FAFontIconSource Glyph="&#xf0e7;" FontFamily="{StaticResource IconFont}" />

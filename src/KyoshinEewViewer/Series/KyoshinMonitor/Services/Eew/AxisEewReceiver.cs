@@ -38,8 +38,6 @@ internal class AxisEewReceiver
 			LogInvalid("Flag がありません", message.EventID);
 			return;
 		}
-		if (flag.IsTraining)
-			return;
 		// ID が空のまま取消を流すと強震モニタ由来の EEW がすべて取消扱いになるため、ここで弾く
 		if (string.IsNullOrWhiteSpace(message.EventID))
 		{

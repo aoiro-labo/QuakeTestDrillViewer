@@ -12,7 +12,7 @@ public class AxisSettingPage : ISettingPage
 
 	public string? Icon => null;
 
-	public string Title => "AXIS(試験中)";
+	public string Title => "AXIS";
 
 	public Control DisplayControl => new AxisPage() { DataContext = this };
 

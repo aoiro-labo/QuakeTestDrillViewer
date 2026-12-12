@@ -178,9 +178,9 @@ public class RealtimeEarthquakeInformationHost : EarthquakeInformationHost
 		};
 		IsSignalNowEewReceiving = SignalNowEewReceiver.CanReceive;
 
-		Config.Axis.ObservePropertyChanged(x => x.Enable).SubscribeLoggingErrors(e => AxisReceiving = e);
+		Config.Drill.ObservePropertyChanged(x => x.EnableAxis).SubscribeLoggingErrors(e => AxisReceiving = e);
 		AxisInformationProvider.ObservePropertyChanged(x => x.IsConnected).SubscribeLoggingErrors(e => {
-			AxisDisconnected = !e || (!AxisInformationProvider.CurrentPayload?.Channels.Contains("eew") ?? true);
+			AxisDisconnected = !e;
 		});
 		AxisInformationProvider.MessageReceived += AxisMessageReceived;
 
