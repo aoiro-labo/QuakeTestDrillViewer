@@ -162,7 +162,8 @@ public partial class TimerService
 	{
 		try
 		{
-			if (!Config.NetworkTime.Enable)
+			// 訓練専用派生のためNTPへは接続しない（表示時刻は模擬接続のシナリオ時刻を優先）
+			if (!Config.NetworkTime.Enable || true)
 				return DateTime.UtcNow.AddHours(9);
 			
 			var count = 0;

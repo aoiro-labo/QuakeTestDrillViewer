@@ -42,25 +42,11 @@ public class KyoshinMonitorWatchService
 			if (_httpClient is not null) return;
 			_httpDiagnostics = new HttpRequestDiagnostics(logger);
 
-			var poolOptions = new WarmSocketPoolOptions();
-			var pool = new WarmSocketPool(
-				new DnsEndPoint("www.kmoni.bosai.go.jp", 80),
-				poolOptions,
-				logger, connectAsync: null, metrics: _httpDiagnostics.Metrics);
-			_socketPool = pool;
-
+			// 訓練専用派生のため実強震モニタへの接続プールは作らない
 			var handler = new SocketsHttpHandler()
 			{
 				AutomaticDecompression = DecompressionMethods.All,
 				MaxConnectionsPerServer = 1,
-				// 要求時の新規接続も背景補充と同じ期限で打ち切る。
-				ConnectTimeout = poolOptions.ConnectTimeout,
-				// サーバ負荷を最小化するため、切断は Connection: close に任せる
-				ConnectCallback = async (ctx, ct) =>
-				{
-					var socket = await pool.TakeAsync(ctx.DnsEndPoint, ct);
-					return new NetworkStream(socket, ownsSocket: true);
-				},
 			};
 
 			// 接続後の応答待ちを含む要求全体の期限は FetchTimeout で制御する。
