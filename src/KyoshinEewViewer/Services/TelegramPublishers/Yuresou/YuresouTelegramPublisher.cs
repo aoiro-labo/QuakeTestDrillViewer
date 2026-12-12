@@ -102,7 +102,10 @@ public class YuresouTelegramPublisher(ILogger<YuresouTelegramPublisher> logger) 
 			xml.Contains("VTSE41") || xml.Contains("津波警報") ? InformationCategory.Tsunami :
 			InformationCategory.Earthquake;
 		var key = $"yuresou-{DateTime.Now:yyyyMMddHHmmssfff}";
-		OnTelegramArrived(category, new YuresouTelegram(key, "訓練電文（Yuresou）", xml));
+		// Telegram.Title は Control/Title と一致させる（受信側の種別判定に使われる）
+		var m = System.Text.RegularExpressions.Regex.Match(xml, "<Title>([^<]+)</Title>");
+		var title = m.Success ? m.Groups[1].Value : "訓練電文（Yuresou）";
+		OnTelegramArrived(category, new YuresouTelegram(key, title, xml));
 	}
 
 	private class YuresouTelegram(string key, string title, string xml)
