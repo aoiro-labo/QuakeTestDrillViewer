@@ -5,7 +5,6 @@ using KyoshinEewViewer.Core;
 using KyoshinEewViewer.Core.Models;
 using KyoshinEewViewer.Series;
 using System;
-using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 
@@ -30,10 +29,7 @@ public partial class DmdataSettingPage : ObservableObject, ISettingPage
 
 
 	[ObservableProperty]
-	public partial string DmdataStatusString { get; set; } = "未認証";
-
-	[ObservableProperty]
-	public partial CancellationTokenSource? AuthorizeCancellationTokenSource { get; set; } = null;
+	public partial string DmdataStatusString { get; set; } = "模擬接続先からDM-D.S.S形式の電文を受け取ります";
 
 
 	public DmdataSettingPage(
@@ -46,6 +42,8 @@ public partial class DmdataSettingPage : ObservableObject, ISettingPage
 		DmdataRedundantTelegramPublisher = dmdataTelegramPublisher;
 
 		UpdateDmdataStatus();
+		Config.Drill.ObservePropertyChanged(x => x.EnableDmdata)
+			.SubscribeLoggingErrors(_ => UpdateDmdataStatus());
 		
 		// WebSocket接続状態を監視
 		DmdataRedundantTelegramPublisher.ObservePropertyChanged(x => x.RedundancyStatus)
@@ -54,57 +52,6 @@ public partial class DmdataSettingPage : ObservableObject, ISettingPage
 				IsWebSocketConnected = status == RedundancyStatus.FullyConnected || 
 				                      status == RedundancyStatus.PartiallyConnected;
 			});
-	}
-
-	public void CancelAuthorizeDmdata()
-		=> AuthorizeCancellationTokenSource?.Cancel();
-
-	public async Task AuthorizeDmdata()
-	{
-		if (AuthorizeCancellationTokenSource != null)
-		{
-			AuthorizeCancellationTokenSource.Cancel();
-			return;
-		}
-		if (!string.IsNullOrEmpty(Config.Dmdata.RefreshToken))
-			return;
-
-		DmdataStatusString = "認証しています";
-
-		AuthorizeCancellationTokenSource = new CancellationTokenSource();
-		try
-		{
-			await DmdataRedundantTelegramPublisher.AuthorizeAsync(AuthorizeCancellationTokenSource.Token);
-			DmdataStatusString = "認証成功";
-		}
-		catch (Exception ex)
-		{
-			Logger.LogError(ex, "認可フロー中に例外が発生しました");
-		}
-		finally
-		{
-			AuthorizeCancellationTokenSource = null;
-		}
-
-		UpdateDmdataStatus();
-	}
-
-	public async Task UnauthorizeDmdata()
-	{
-		if (string.IsNullOrEmpty(Config.Dmdata.RefreshToken))
-			return;
-
-		DmdataStatusString = "認証を解除しています";
-		try
-		{
-			await DmdataRedundantTelegramPublisher.UnauthorizeAsync();
-		}
-		catch
-		{
-			DmdataStatusString = "トークン無効化失敗";
-		}
-
-		UpdateDmdataStatus();
 	}
 
 	/// <summary>
@@ -132,16 +79,8 @@ public partial class DmdataSettingPage : ObservableObject, ISettingPage
 
 	private void UpdateDmdataStatus()
 	{
-		if (!string.IsNullOrWhiteSpace(Config.Dmdata.OAuthClientSecret))
-		{
-			DmdataStatusString = "クライアント資格情報フローを利用中";
-			return;
-		}
-		if (string.IsNullOrEmpty(Config.Dmdata.RefreshToken))
-		{
-			DmdataStatusString = "未認証";
-			return;
-		}
-		DmdataStatusString = "認証済み";
+		DmdataStatusString = Config.Drill.EnableDmdata
+			? "模擬接続先からDM-D.S.S形式の電文を受け取ります"
+			: "この経路は無効になっています";
 	}
 }

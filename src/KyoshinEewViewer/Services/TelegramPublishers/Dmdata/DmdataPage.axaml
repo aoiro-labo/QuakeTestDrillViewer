@@ -6,7 +6,7 @@
 			 xmlns:vm="using:KyoshinEewViewer.Services.TelegramPublishers.Dmdata"
 			 xmlns:converters="using:KyoshinEewViewer.Services.TelegramPublishers.Dmdata.Converters"
 			 xmlns:ui="using:FluentAvalonia.UI.Controls"
-             mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="1800"
+             mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="900"
 			 x:DataType="vm:DmdataSettingPage"
              x:Class="KyoshinEewViewer.Services.TelegramPublishers.Dmdata.DmdataPage">
     <UserControl.Resources>
@@ -26,11 +26,11 @@
         </Style>
     </UserControl.Styles>
     <ScrollViewer>
-        <StackPanel>
-            <Expander Header="Project DM-D.S.S とは" IsExpanded="True" Margin="5">
+        <StackPanel Margin="0,0,0,10">
+            <Expander Header="この経路について" IsExpanded="True" Margin="5">
                 <control:MarkdownViewer HorizontalAlignment="Stretch" Source="avares://KyoshinEewViewer/Assets/DmdataAbout.md" />
             </Expander>
-            
+
             <TextBlock Text="状態" FontWeight="Bold" Margin="10,20,10,5" />
             <Border
                 Background="{DynamicResource ExpanderHeaderBackground}"
@@ -38,47 +38,17 @@
                 Padding="{DynamicResource SettingsExpanderItemPadding}"
                 BorderThickness="1" BorderBrush="#19000000"
                 CornerRadius="4" Margin="10,3,10,0">
-                <Grid ColumnDefinitions="45,*,auto" VerticalAlignment="Center">
+                <Grid ColumnDefinitions="45,*" VerticalAlignment="Center">
                     <ui:FAFontIcon Glyph="&#xf0c1;" FontFamily="{StaticResource IconFont}" FontSize="20" HorizontalAlignment="Left" />
                     <StackPanel Grid.Column="1">
                         <TextBlock Text="{Binding DmdataStatusString}" />
-                        <TextBlock Text="訓練モードではアカウント連携は使えません。模擬接続の設定は模擬接続カテゴリにあります" FontSize="12" Foreground="{DynamicResource SubForegroundColor}" IsVisible="{Binding IsDrillMode}" />
+                        <TextBlock Text="接続先と有効・無効は模擬接続カテゴリで設定します" FontSize="12" Foreground="{DynamicResource SubForegroundColor}" />
                     </StackPanel>
-                    <Panel Grid.Column="2" IsEnabled="{Binding !IsDrillMode}">
-                        <Button Classes="accent" Content="アカウント連携する" Command="{Binding AuthorizeDmdata}" HorizontalAlignment="Center">
-                            <Button.IsVisible>
-                                <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                    <Binding Path="Config.Dmdata.OAuthClientSecret" Converter="{x:Static ObjectConverters.IsNull}" />
-                                    <Binding Path="Config.Dmdata.RefreshToken" Converter="{x:Static ObjectConverters.IsNull}" />
-                                    <Binding Path="AuthorizeCancellationTokenSource" Converter="{x:Static ObjectConverters.IsNull}" />
-                                </MultiBinding>
-                            </Button.IsVisible>
-                        </Button>
-                        <Button Content="連携をキャンセル" Command="{Binding CancelAuthorizeDmdata}"
-                                IsVisible="{Binding AuthorizeCancellationTokenSource, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                        <Button Content="アカウント連携解除" Command="{Binding UnauthorizeDmdata}" HorizontalAlignment="Center"
-                                IsVisible="{Binding Config.Dmdata.RefreshToken, Converter={x:Static ObjectConverters.IsNotNull}}">
-                            <Button.Styles>
-                                <Style>
-                                    <Style.Resources>
-                                        <SolidColorBrush x:Key="ThemeBorderMidBrush">Red</SolidColorBrush>
-                                        <SolidColorBrush x:Key="ThemeControlHighBrush">DarkRed</SolidColorBrush>
-                                        <SolidColorBrush x:Key="ButtonBackground">DarkRed</SolidColorBrush>
-                                        <SolidColorBrush x:Key="ButtonBackgroundPointerOver">Red</SolidColorBrush>
-                                        <SolidColorBrush x:Key="ButtonBackgroundPressed">OrangeRed</SolidColorBrush>
-                                        <SolidColorBrush x:Key="ButtonForeground">White</SolidColorBrush>
-                                        <SolidColorBrush x:Key="ButtonForegroundPointerOver">White</SolidColorBrush>
-                                        <SolidColorBrush x:Key="ButtonForegroundPressed">White</SolidColorBrush>
-                                    </Style.Resources>
-                                </Style>
-                            </Button.Styles>
-                        </Button>
-                    </Panel>
                 </Grid>
             </Border>
 
-            <TextBlock Text="設定" FontWeight="Bold" Margin="10,20,10,5" />
-            <ui:FASettingsExpander Header="WebSocketで受信する" Description="WebSocketの接続数を1消費し、リアルタイム性を向上します。">
+            <TextBlock Text="受信設定" FontWeight="Bold" Margin="10,20,10,5" />
+            <ui:FASettingsExpander Header="WebSocketで受信する" Description="模擬接続先へWebSocketでつなぎ、電文を流し込みで受け取ります。切ると電文一覧を定期的に取りに行きます">
                 <ui:FASettingsExpander.IconSource>
                     <ui:FAFontIconSource Glyph="&#xf1e6;" FontFamily="{StaticResource IconFont}" />
                 </ui:FASettingsExpander.IconSource>
@@ -86,7 +56,10 @@
                     <ToggleSwitch IsChecked="{Binding Config.Dmdata.UseWebSocket}" OnContent="する" OffContent="しない" />
                 </ui:FASettingsExpander.Footer>
             </ui:FASettingsExpander>
-            <ui:FASettingsExpander Header="PULL型の場合の取得間隔倍率" Description="伸ばすことでサーバーへの負荷を軽減することができます。">
+            <ui:FASettingsExpander Header="電文一覧の取得間隔倍率" Description="電文一覧を取りに行く間隔に掛ける倍率です。伸ばすと模擬接続先への取得回数が減ります">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf017;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
                 <ui:FASettingsExpander.Footer>
                     <DockPanel MinWidth="200">
                         <TextBlock Text="{Binding Config.Dmdata.PullMultiply, StringFormat={}{0:0.0}x}"
@@ -96,25 +69,9 @@
                     </DockPanel>
                 </ui:FASettingsExpander.Footer>
             </ui:FASettingsExpander>
-            <ui:FASettingsExpander Header="訓練報(テスト等)の受信を行う" Description="WebSocketに接続中の場合、反映には再接続が必要です。">
-                <ui:FASettingsExpander.IconSource>
-                    <ui:FAFontIconSource Glyph="&#xe4f3;" FontFamily="{StaticResource IconFont}" />
-                </ui:FASettingsExpander.IconSource>
-                <ui:FASettingsExpander.Footer>
-                    <ToggleSwitch IsChecked="{Binding Config.Dmdata.ReceiveTraining}" OnContent="する" OffContent="しない" />
-                </ui:FASettingsExpander.Footer>
-            </ui:FASettingsExpander>
-            <ui:FASettingsExpander Header="接続の冗長化" Description="東京・大阪の複数エンドポイントに接続して信頼性を向上します。">
-                <ui:FASettingsExpander.IconSource>
-                    <ui:FAFontIconSource Glyph="&#xf1e6;" FontFamily="{StaticResource IconFont}" />
-                </ui:FASettingsExpander.IconSource>
-                <ui:FASettingsExpander.Footer>
-                    <ToggleSwitch IsChecked="{Binding Config.Dmdata.UseRedundancy}" OnContent="有効" OffContent="無効" />
-                </ui:FASettingsExpander.Footer>
-            </ui:FASettingsExpander>
-            
-            <TextBlock Text="統計情報" FontWeight="Bold" Margin="10,20,10,5" IsVisible="{Binding Config.Dmdata.RefreshToken, Converter={x:Static ObjectConverters.IsNotNull}}" />
-            <Expander Margin="10,3,10,0" IsExpanded="True" MinHeight="72" IsVisible="{Binding Config.Dmdata.RefreshToken, Converter={x:Static ObjectConverters.IsNotNull}}">
+
+            <TextBlock Text="統計情報" FontWeight="Bold" Margin="10,20,10,5" />
+            <Expander Margin="10,3,10,0" IsExpanded="True" MinHeight="72">
                 <Expander.Header>
                     <Grid ColumnDefinitions="45,*" VerticalAlignment="Center">
                         <ui:FAFontIcon Glyph="&#xe012;" FontFamily="{StaticResource IconFont}" FontSize="20" HorizontalAlignment="Left" />
@@ -125,20 +82,19 @@
                     </Grid>
                 </Expander.Header>
                 <StackPanel Margin="10">
-                    <Grid ColumnDefinitions="auto,10,*" RowDefinitions="auto,auto,auto,auto" RowSpacing="8">
-                        <TextBlock Grid.Row="1" Grid.Column="0" Text="アクティブ接続数:" />
-                        <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding DmdataRedundantTelegramPublisher.ActiveConnectionCount}" />
-                        
-                        <TextBlock Grid.Row="2" Grid.Column="0" Text="接続エンドポイント:" />
-                        <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding DmdataRedundantTelegramPublisher.ConnectedEndpoints, Converter={StaticResource EndpointsToStringConverter}}" />
-                        
-                        <TextBlock Grid.Row="3" Grid.Column="0" Text="受信メッセージ数:" />
-                        <TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding DmdataRedundantTelegramPublisher.TotalMessagesReceived}" />
+                    <Grid ColumnDefinitions="auto,10,*" RowDefinitions="auto,auto,auto" RowSpacing="8">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="アクティブ接続数:" />
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding DmdataRedundantTelegramPublisher.ActiveConnectionCount}" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="接続エンドポイント:" />
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding DmdataRedundantTelegramPublisher.ConnectedEndpoints, Converter={StaticResource EndpointsToStringConverter}}" />
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="受信メッセージ数:" />
+                        <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding DmdataRedundantTelegramPublisher.TotalMessagesReceived}" />
                     </Grid>
-                    
-                    <!-- 即時再接続ボタン -->
-                    <Button Classes="accent" Content="今すぐ再接続" 
-                            Command="{Binding ReconnectImmediately}" 
+
+                    <Button Classes="accent" Content="今すぐ再接続"
+                            Command="{Binding ReconnectImmediately}"
                             HorizontalAlignment="Center"
                             Margin="0,10,0,0">
                         <Button.IsVisible>

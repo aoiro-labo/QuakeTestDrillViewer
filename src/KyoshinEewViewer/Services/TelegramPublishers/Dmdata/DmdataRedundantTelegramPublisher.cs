@@ -403,11 +403,11 @@ public class DmdataRedundantTelegramPublisher : TelegramPublisher, IDisposable
 			Config.Dmdata.DataApiBaseUrl = api + "/dmdata";
 			Config.Dmdata.ReceiveTraining = true;
 			Config.Dmdata.UseRedundancy = false;
-			Config.Dmdata.UseWebSocket = true;
 			Credential = new OAuthClientCredential(ClientBuilder.HttpClient, RequiredScope, "drill-mock", "drill-mock");
 			ApiClient = BuildApiClient(Credential);
 			DataProcessor.SetApiClient(ApiClient);
 			_configSubscription = Observable.CombineLatest(
+					Config.Dmdata.ObservePropertyChanged(x => x.UseWebSocket).AsUnitObservable(),
 					Config.Drill.ObservePropertyChanged(x => x.MockHost).AsUnitObservable(),
 					Config.Drill.ObservePropertyChanged(x => x.MockPort).AsUnitObservable(),
 					Config.Drill.ObservePropertyChanged(x => x.EnableDmdata).AsUnitObservable(),
