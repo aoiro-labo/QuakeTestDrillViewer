@@ -394,6 +394,20 @@ public class DmdataRedundantTelegramPublisher : TelegramPublisher, IDisposable
 
 	public override Task InitializeAsync()
 	{
+		// 訓練検証時はYuresouの模擬DM-D.S.S（セルフホスト）へ接続する
+		if (Environment.GetEnvironmentVariable("YURESOU_TRAINING") == "1")
+		{
+			var api = Environment.GetEnvironmentVariable("YURESOU_TRAINING_API") ?? "http://127.0.0.1:8765";
+			Config.Dmdata.ApiBaseUrl = api + "/dmdata";
+			Config.Dmdata.DataApiBaseUrl = api + "/dmdata";
+			Config.Dmdata.ReceiveTraining = true;
+			Config.Dmdata.UseRedundancy = false;
+			Config.Dmdata.UseWebSocket = true;
+			Credential = new OAuthClientCredential(ClientBuilder.HttpClient, RequiredScope, "yuresou-training", "yuresou-training");
+			ApiClient = BuildApiClient(Credential);
+			DataProcessor.SetApiClient(ApiClient);
+			return Task.CompletedTask;
+		}
 		if (Config.Dmdata.RefreshToken != null)
 		{
 			Credential = CredentialFactory?.Invoke(ClientBuilder.HttpClient) ?? new OAuthRefreshTokenCredential(
@@ -437,7 +451,10 @@ public class DmdataRedundantTelegramPublisher : TelegramPublisher, IDisposable
 
 	private IDmdataV2ApiClient BuildApiClient(OAuthCredential credential)
 	{
-		var builder = ClientBuilder.UseOAuth(credential);
+		// 訓練検証時は模擬サーバー向けダミー認証（実OAuthへは行かない）
+		var builder = Environment.GetEnvironmentVariable("YURESOU_TRAINING") == "1"
+			? ClientBuilder.UseApiKey("yuresou-training")
+			: ClientBuilder.UseOAuth(credential);
 		if (!string.IsNullOrWhiteSpace(Config.Dmdata.ApiBaseUrl))
 			builder = builder.SetApiBaseUrl(Config.Dmdata.ApiBaseUrl);
 		if (!string.IsNullOrWhiteSpace(Config.Dmdata.DataApiBaseUrl))
@@ -470,9 +487,6 @@ public class DmdataRedundantTelegramPublisher : TelegramPublisher, IDisposable
 
 	public async override Task<InformationCategory[]> GetSupportedCategoriesAsync()
 	{
-		// 訓練検証時はDM-D.S.Sへ接続しない（本家とクライアントが重複し冗長接続が競合するため）
-		if (Environment.GetEnvironmentVariable("YURESOU_TRAINING") == "1")
-			return [];
 		if (Credential == null)
 			return [];
 		if (ApiClient == null)
