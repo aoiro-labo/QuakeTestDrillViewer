@@ -12,7 +12,7 @@ public static class PlatformDirectories
 	/// <summary>
 	/// アプリケーション名
 	/// </summary>
-	private const string ApplicationName = "KyoshinEewViewer";
+	private static string ApplicationName => Environment.GetEnvironmentVariable("YURESOU_TRAINING") == "1" ? "KyoshinEewViewerTraining" : "KyoshinEewViewer";
 
 	/// <summary>
 	/// 旧バージョンのディレクトリ名

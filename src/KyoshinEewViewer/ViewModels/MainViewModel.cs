@@ -32,7 +32,7 @@ namespace KyoshinEewViewer.ViewModels;
 
 public partial class MainViewModel : ViewModelBase
 {
-	public string Title { get; } = "KyoshinEewViewer for ingen";
+	public string Title { get; } = Environment.GetEnvironmentVariable("YURESOU_TRAINING") == "1" ? "KyoshinEewViewer for ingen [Yuresou訓練検証]" : "KyoshinEewViewer for ingen";
 
 	[ObservableProperty]
 	public partial string Version { get; set; } = "?";
