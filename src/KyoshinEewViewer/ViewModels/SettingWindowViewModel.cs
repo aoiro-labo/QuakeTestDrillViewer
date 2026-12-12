@@ -393,7 +393,7 @@ public partial class SettingWindowViewModel : ViewModelBase
 		}
 	}
 	public void OpenWorkflowPage()
-		=> UrlOpener.OpenUrl("https://github.com/aoiro-labo/KyoshinEewViewerIngen/blob/drill-only/workflow-guide.md");
+		=> UrlOpener.OpenUrl("https://github.com/aoiro-labo/QuakeTestDrillViewer/blob/drill-only/workflow-guide.md");
 
 
 	[ObservableProperty]

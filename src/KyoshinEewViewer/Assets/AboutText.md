@@ -3,7 +3,7 @@
 Quake Test Drill Viewer from KEVi（QTDV）は、KyoshinEewViewer for ingen をもとにした非公式の訓練・検証用派生です。ローカルの模擬接続で疑似電文（訓練電文のみ）を受け取り、実サービスへは接続しません。実際の地震監視には本家を利用してください。
 
 - 派生元: [KyoshinEewViewer for ingen](https://github.com/ingen084/KyoshinEewViewerIngen)
-- この派生のリポジトリ: [aoiro-labo/KyoshinEewViewerIngen](https://github.com/aoiro-labo/KyoshinEewViewerIngen)
+- この派生のリポジトリ: [aoiro-labo/QuakeTestDrillViewer](https://github.com/aoiro-labo/QuakeTestDrillViewer)
 - ライセンス: MIT License（詳細はライセンス画面にあります）
 - 配布する場合は本家の [fork-policy.md](https://github.com/ingen084/KyoshinEewViewerIngen/blob/develop/fork-policy.md) に従ってください
 

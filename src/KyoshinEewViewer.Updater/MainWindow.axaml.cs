@@ -18,7 +18,7 @@ namespace KyoshinEewViewer.Updater;
 public partial class MainWindow : Window
 {
 	private HttpClient Client { get; } = new();
-	private const string GithubReleasesUrl = "https://api.github.com/repos/aoiro-labo/KyoshinEewViewerIngen/releases";
+	private const string GithubReleasesUrl = "https://api.github.com/repos/aoiro-labo/QuakeTestDrillViewer/releases";
 	private string UpdateDirectory { get; set; } = "../";
 	private const string SettingsFileName = "config.json";
 

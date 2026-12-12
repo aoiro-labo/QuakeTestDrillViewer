@@ -12,9 +12,9 @@
 <img src="kevi_icon.png" width="128">
 </p>
 
-![downloads-latest](https://img.shields.io/github/downloads/aoiro-labo/KyoshinEewViewerIngen/latest/total)
-![downloads-pre](https://img.shields.io/github/downloads-pre/aoiro-labo/KyoshinEewViewerIngen/latest/total)
-![downloads-total](https://img.shields.io/github/downloads/aoiro-labo/KyoshinEewViewerIngen/total)
+![downloads-latest](https://img.shields.io/github/downloads/aoiro-labo/QuakeTestDrillViewer/latest/total)
+![downloads-pre](https://img.shields.io/github/downloads-pre/aoiro-labo/QuakeTestDrillViewer/latest/total)
+![downloads-total](https://img.shields.io/github/downloads/aoiro-labo/QuakeTestDrillViewer/total)
 
 ## 概要
 
@@ -47,7 +47,7 @@ Quake Test Drill Viewer from KEVi（QTDV）は、KyoshinEewViewer for ingen を�
 ## インストール・使用方法
 
 ### リリース版のダウンロード
-[GitHub Releases](https://github.com/aoiro-labo/KyoshinEewViewerIngen/releases)から最新版をダウンロードしてください。
+[GitHub Releases](https://github.com/aoiro-labo/QuakeTestDrillViewer/releases)から最新版をダウンロードしてください。
 
 ### 自動更新機能
 
@@ -62,7 +62,7 @@ Quake Test Drill Viewer from KEVi（QTDV）は、KyoshinEewViewer for ingen を�
 
 ```bash
 # リポジトリのクローン（サブモジュール含む）
-git clone --recursive https://github.com/aoiro-labo/KyoshinEewViewerIngen.git
+git clone --recursive https://github.com/aoiro-labo/QuakeTestDrillViewer.git
 cd KyoshinEewViewerIngen
 
 # サブモジュールの初期化（既存リポジトリの場合）
@@ -155,8 +155,8 @@ dotnet test tests/KyoshinEewViewer.DCReportParser.Tests/
 ## リンク
 
 - **本家リポジトリ**: https://github.com/ingen084/KyoshinEewViewerIngen
-- **この派生のリポジトリ**: https://github.com/aoiro-labo/KyoshinEewViewerIngen
-- **リリース版ダウンロード**: https://github.com/aoiro-labo/KyoshinEewViewerIngen/releases
-- **イシュー報告**: https://github.com/aoiro-labo/KyoshinEewViewerIngen/issues
+- **この派生のリポジトリ**: https://github.com/aoiro-labo/QuakeTestDrillViewer
+- **リリース版ダウンロード**: https://github.com/aoiro-labo/QuakeTestDrillViewer/releases
+- **イシュー報告**: https://github.com/aoiro-labo/QuakeTestDrillViewer/issues
 - **行動規範**: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 - **開発ドキュメント**: [CLAUDE.md](CLAUDE.md)

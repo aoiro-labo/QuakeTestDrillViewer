@@ -44,13 +44,13 @@ public partial class UpdateCheckService : ObservableObject
 #if INTEGRATION_TEST
 	// 結合テストビルド専用: 環境変数でモックサーバーへ差し替えられるようにする
 	private static readonly string GithubReleasesUrl =
-		Environment.GetEnvironmentVariable("KEVI_UPDATE_API_URL") ?? "https://api.github.com/repos/aoiro-labo/KyoshinEewViewerIngen/releases";
+		Environment.GetEnvironmentVariable("KEVI_UPDATE_API_URL") ?? "https://api.github.com/repos/aoiro-labo/QuakeTestDrillViewer/releases";
 	private static bool IsEndpointOverridden
 		=> Environment.GetEnvironmentVariable("KEVI_UPDATE_API_URL") != null;
 	// 結合テスト時は統計用リクエストを本番サーバーへ送らない
 	private static string? BuildStatisticsUrl => IsEndpointOverridden ? null : UpdateCheckUrl;
 #else
-	private const string GithubReleasesUrl = "https://api.github.com/repos/aoiro-labo/KyoshinEewViewerIngen/releases";
+	private const string GithubReleasesUrl = "https://api.github.com/repos/aoiro-labo/QuakeTestDrillViewer/releases";
 	private const string? BuildStatisticsUrl = null;
 #endif
 

@@ -207,7 +207,7 @@ public class DmdataRedundantTelegramPublisher : TelegramPublisher, IDisposable
 		Config = config;
 		CacheService = cacheService;
 		ClientBuilder = clientBuilder
-			.Referrer(new Uri("https://github.com/aoiro-labo/KyoshinEewViewerIngen"))
+			.Referrer(new Uri("https://github.com/aoiro-labo/QuakeTestDrillViewer"))
 			.UserAgent($"QTDV_{Utils.Version}");
 		CredentialFactory = credentialFactory;
 
