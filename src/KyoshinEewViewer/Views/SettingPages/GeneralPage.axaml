@@ -258,29 +258,29 @@
                     <ToggleSwitch IsChecked="{Binding Config.Update.SendCrashReport}" OnContent="する" OffContent="しない" />
                 </ui:FASettingsExpander.Footer>
             </ui:FASettingsExpander>
-            <TextBlock Text="Yuresou訓練検証" FontWeight="Bold" Margin="10,20,10,5" IsVisible="{Binding IsTrainingMode}" />
-            <ui:FASettingsExpander Header="模擬接続先ホスト" Description="DM-D.S.S・防災情報XML・観測点ストリームの模擬接続先です。実サービスへ誤接続しないよう、ループバック／プライベートアドレスのみ有効です" IsVisible="{Binding IsTrainingMode}">
+            <TextBlock Text="訓練検証" FontWeight="Bold" Margin="10,20,10,5" IsVisible="{Binding IsDrillMode}" />
+            <ui:FASettingsExpander Header="模擬接続先ホスト" Description="DM-D.S.S・防災情報XML・観測点ストリームの模擬接続先です。実サービスへ誤接続しないよう、ループバック／プライベートアドレスのみ有効です" IsVisible="{Binding IsDrillMode}">
                 <ui:FASettingsExpander.IconSource>
                     <ui:FAFontIconSource Glyph="&#xf0c1;" FontFamily="{StaticResource IconFont}" />
                 </ui:FASettingsExpander.IconSource>
                 <ui:FASettingsExpander.Footer>
-                    <TextBox Text="{Binding Config.Training.MockHost}" Width="180" VerticalAlignment="Stretch" />
+                    <TextBox Text="{Binding Config.Drill.MockHost}" Width="180" VerticalAlignment="Stretch" />
                 </ui:FASettingsExpander.Footer>
             </ui:FASettingsExpander>
-            <ui:FASettingsExpander Header="模擬接続先ポート" Description="模擬接続先のポート番号です。DM-D.S.S・防災情報XMLへの反映には再接続が必要です" IsVisible="{Binding IsTrainingMode}">
+            <ui:FASettingsExpander Header="模擬接続先ポート" Description="模擬接続先のポート番号です。DM-D.S.S・防災情報XMLへの反映には再接続が必要です" IsVisible="{Binding IsDrillMode}">
                 <ui:FASettingsExpander.IconSource>
                     <ui:FAFontIconSource Glyph="&#xf1e6;" FontFamily="{StaticResource IconFont}" />
                 </ui:FASettingsExpander.IconSource>
                 <ui:FASettingsExpander.Footer>
-                    <NumericUpDown Value="{Binding Config.Training.MockPort}" Minimum="1" Maximum="65535" Width="180" VerticalAlignment="Stretch" />
+                    <NumericUpDown Value="{Binding Config.Drill.MockPort}" Minimum="1" Maximum="65535" Width="180" VerticalAlignment="Stretch" />
                 </ui:FASettingsExpander.Footer>
             </ui:FASettingsExpander>
-            <ui:FASettingsExpander Header="表示内容の強制リセット" Description="地震・津波・EEW等の表示状態と履歴を消去し、模擬側の履歴を再取得します" IsVisible="{Binding IsTrainingMode}">
+            <ui:FASettingsExpander Header="表示内容の強制リセット" Description="地震・津波・EEW等の表示状態と履歴を消去し、模擬側の履歴を再取得します" IsVisible="{Binding IsDrillMode}">
                 <ui:FASettingsExpander.IconSource>
                     <ui:FAFontIconSource Glyph="&#xf2f1;" FontFamily="{StaticResource IconFont}" />
                 </ui:FASettingsExpander.IconSource>
                 <ui:FASettingsExpander.Footer>
-                    <Button Content="強制リセット" Command="{Binding ResetTrainingDisplay}" VerticalAlignment="Stretch" />
+                    <Button Content="強制リセット" Command="{Binding ResetDrillDisplay}" VerticalAlignment="Stretch" />
                 </ui:FASettingsExpander.Footer>
             </ui:FASettingsExpander>
         </StackPanel>

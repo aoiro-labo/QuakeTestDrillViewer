@@ -234,9 +234,9 @@ public partial class EewTelegramSubscriber : ObservableObject
 						},
 					};
 					EewController.UpdateWarning(warningEew, t.ArrivalTime);
-					// Yuresou訓練検証: 予報が警報へ切り替わった後は警報電文しか来ないため、
+					// 訓練検証: 予報が警報へ切り替わった後は警報電文しか来ないため、
 					// 警報電文でも本体（報数・規模・最大震度）を更新して表示を追随させる
-					if (Environment.GetEnvironmentVariable("YURESOU_TRAINING") == "1")
+					if (Environment.GetEnvironmentVariable("KEVI_DRILL") == "1")
 						EewController.Update(warningEew, t.ArrivalTime);
 				}
 				catch (Exception ex)

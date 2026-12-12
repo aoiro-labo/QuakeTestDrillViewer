@@ -12,7 +12,7 @@ public static class PlatformDirectories
 	/// <summary>
 	/// アプリケーション名
 	/// </summary>
-	private static string ApplicationName => Environment.GetEnvironmentVariable("YURESOU_TRAINING") == "1" ? "KyoshinEewViewerTraining" : "KyoshinEewViewer";
+	private static string ApplicationName => Environment.GetEnvironmentVariable("KEVI_DRILL") == "1" ? "KyoshinEewViewerDrill" : "KyoshinEewViewer";
 
 	/// <summary>
 	/// 旧バージョンのディレクトリ名

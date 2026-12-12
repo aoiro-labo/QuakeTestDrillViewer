@@ -18,7 +18,7 @@ public partial class DmdataSettingPage : ObservableObject, ISettingPage
 	public string? Icon => null;
 
 	public string Title => "DM-D.S.S";
-	public bool IsTrainingMode => Environment.GetEnvironmentVariable("YURESOU_TRAINING") == "1";
+	public bool IsDrillMode => Environment.GetEnvironmentVariable("KEVI_DRILL") == "1";
 
 	public Control DisplayControl => new DmdataPage() { DataContext = this };
 

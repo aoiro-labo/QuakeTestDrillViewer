@@ -456,8 +456,13 @@ public partial class KyoshinEewViewerConfiguration : ObservableObject, IWindowPl
 	}
 
 	[ObservableProperty]
-	public partial TrainingConfig Training { get; set; } = new();
-	public partial class TrainingConfig : ObservableObject
+	public partial DrillConfig Drill { get; set; } = new();
+
+	// 旧設定キーからの移行用（書き出しはしない）
+	[JsonPropertyName("Training")]
+	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+	public DrillConfig? LegacyDrillConfig { get => null; set { if (value != null) Drill = value; } }
+	public partial class DrillConfig : ObservableObject
 	{
 		[ObservableProperty]
 		public partial string MockHost { get; set; } = "127.0.0.1";

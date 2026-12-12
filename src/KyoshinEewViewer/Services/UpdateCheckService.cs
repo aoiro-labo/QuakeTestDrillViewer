@@ -106,7 +106,7 @@ public partial class UpdateCheckService : ObservableObject
 		CheckUpdateTask = new Timer(async s =>
 		{
 			// 訓練検証ビルドでは更新通知を出さない
-			if (!config.Update.Enable || Environment.GetEnvironmentVariable("YURESOU_TRAINING") == "1")
+			if (!config.Update.Enable || Environment.GetEnvironmentVariable("KEVI_DRILL") == "1")
 				return;
 
 			try

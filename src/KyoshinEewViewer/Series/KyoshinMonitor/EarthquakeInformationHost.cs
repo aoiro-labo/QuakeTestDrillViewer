@@ -252,7 +252,7 @@ public abstract partial class EarthquakeInformationHost(bool isReplay, KyoshinEe
 		}
 
 		// Event（訓練検証では模擬観測点の検知範囲が広がりすぎるためEEW範囲を優先する）
-		foreach (var e in Environment.GetEnvironmentVariable("YURESOU_TRAINING") == "1"
+		foreach (var e in Environment.GetEnvironmentVariable("KEVI_DRILL") == "1"
 			? []
 			: KyoshinEvents.Where(k => k.Level >= Config.KyoshinMonitor.EventNotificationLevel))
 		{

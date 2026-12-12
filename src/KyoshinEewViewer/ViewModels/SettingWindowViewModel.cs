@@ -87,8 +87,8 @@ public partial class SettingWindowViewModel : ViewModelBase
 
 	private ILogger Logger { get; }
 	private TelegramProvideService TelegramProvideService { get; }
-	public bool IsTrainingMode => Environment.GetEnvironmentVariable("YURESOU_TRAINING") == "1";
-	public async void ResetTrainingDisplay() => await TelegramProvideService.ResetTrainingDisplayAsync();
+	public bool IsDrillMode => Environment.GetEnvironmentVariable("KEVI_DRILL") == "1";
+	public async void ResetDrillDisplay() => await TelegramProvideService.ResetDrillDisplayAsync();
 
 	private ISettingPage _selectedSettingPage;
 	public ISettingPage SelectedSettingPage

@@ -55,6 +55,7 @@ public static class ConfigurationLoader
 
 		// 旧バージョンから設定ファイルを移行
 		MigrateLegacyConfigFiles();
+		MigrateLegacyDrillDirectory();
 
 		try
 		{
@@ -141,6 +142,39 @@ public static class ConfigurationLoader
 			{
 				// 移行されたファイルがある場合はコンソールに出力
 				Console.WriteLine($"設定ファイルを新しいディレクトリに移行しました: {migratedCount}個");
+			}
+		}
+		catch
+		{
+			// 移行失敗は無視
+		}
+	}
+
+	/// <summary>
+	/// 旧訓練用フォルダ（KyoshinEewViewerTraining）から新しい訓練用フォルダへ引き継ぐ
+	/// </summary>
+	private static void MigrateLegacyDrillDirectory()
+	{
+		try
+		{
+			if (Environment.GetEnvironmentVariable("KEVI_DRILL") != "1")
+				return;
+			var target = PlatformDirectories.ApplicationData;
+			if (File.Exists(Path.Combine(target, "config.json")))
+				return;
+			var parent = Path.GetDirectoryName(target);
+			if (parent == null)
+				return;
+			var legacy = Path.Combine(parent, "KyoshinEewViewerTraining");
+			if (!Directory.Exists(legacy))
+				return;
+			foreach (var file in Directory.GetFiles(legacy, "*", SearchOption.AllDirectories))
+			{
+				var dest = Path.Combine(target, Path.GetRelativePath(legacy, file));
+				if (File.Exists(dest))
+					continue;
+				Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+				File.Copy(file, dest);
 			}
 		}
 		catch

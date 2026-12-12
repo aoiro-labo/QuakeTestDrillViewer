@@ -9,19 +9,19 @@ using System.Threading.Tasks;
 using System.Linq;
 using System.Text.Json;
 
-namespace KyoshinEewViewer.Services.TelegramPublishers.Yuresou;
+namespace KyoshinEewViewer.Services.TelegramPublishers.Drill;
 
 /// <summary>
-/// 揺想 Yuresou の訓練報API（127.0.0.1:8765）のSSEを受ける検証用Publisher。
-/// 環境変数 YURESOU_TRAINING=1 のときだけ有効。Status=訓練 の電文以外は破棄する。
+/// 疑似電文の模擬配信API（127.0.0.1:8765）のSSEを受ける検証用Publisher。
+/// 環境変数 KEVI_DRILL=1 のときだけ有効。Status=訓練 の電文以外は破棄する。
 /// </summary>
-public class YuresouTelegramPublisher(ILogger<YuresouTelegramPublisher> logger, KyoshinEewViewer.Core.Models.KyoshinEewViewerConfiguration config) : TelegramPublisher
+public class DrillTelegramPublisher(ILogger<DrillTelegramPublisher> logger, KyoshinEewViewer.Core.Models.KyoshinEewViewerConfiguration config) : TelegramPublisher
 {
 	private ILogger Logger { get; } = logger;
 	private CancellationTokenSource? Cts { get; set; }
 	private static bool Enabled =>
-		Environment.GetEnvironmentVariable("YURESOU_TRAINING") == "1";
-	private string BaseUrl => config.Training.MockBaseUrl;
+		Environment.GetEnvironmentVariable("KEVI_DRILL") == "1";
+	private string BaseUrl => config.Drill.MockBaseUrl;
 
 	public override Task InitializeAsync() => Task.CompletedTask;
 
@@ -66,24 +66,24 @@ public class YuresouTelegramPublisher(ILogger<YuresouTelegramPublisher> logger, 
 					if (!byCategory.TryGetValue(category, out var list))
 						continue;
 					var m = System.Text.RegularExpressions.Regex.Match(xml, "<Title>([^<]+)</Title>");
-					var title = m.Success ? m.Groups[1].Value : "訓練電文（Yuresou）";
-					list.Add(new YuresouTelegram($"yuresou-history-{list.Count}-{title}", title, xml));
+					var title = m.Success ? m.Groups[1].Value : "訓練電文（模擬）";
+					list.Add(new DrillTelegram($"drill-history-{list.Count}-{title}", title, xml));
 				}
 				foreach (var (category, list) in byCategory)
-					OnHistoryTelegramArrived("揺想 Yuresou（疑似電文）", category, list.ToArray());
+					OnHistoryTelegramArrived("模擬接続（疑似電文）", category, list.ToArray());
 				return;
 			}
 			catch (OperationCanceledException) { return; }
 			catch (Exception ex)
 			{
-				Logger.LogWarning(ex, "Yuresou訓練報API履歴取得失敗。5秒後に再試行します");
+				Logger.LogWarning(ex, "模擬接続API履歴取得失敗。5秒後に再試行します");
 				try { await Task.Delay(5000, token); }
 				catch (OperationCanceledException) { return; }
 			}
 		}
 		// 取得できなくても空履歴で初期化を完了させる
 		foreach (var category in categories)
-			OnHistoryTelegramArrived("揺想 Yuresou（疑似電文）", category, []);
+			OnHistoryTelegramArrived("模擬接続（疑似電文）", category, []);
 	}
 
 	// 予報電文の本文にも警戒区域の区分名「緊急地震速報（警報）」が含まれるため、
@@ -119,7 +119,7 @@ public class YuresouTelegramPublisher(ILogger<YuresouTelegramPublisher> logger, 
 		{
 			try
 			{
-				Logger.LogInformation("Yuresou訓練報APIへ接続します: {Url}/events", BaseUrl);
+				Logger.LogInformation("模擬接続APIへ接続します: {Url}/events", BaseUrl);
 				using var response = await client.GetAsync(
 					$"{BaseUrl}/events", HttpCompletionOption.ResponseHeadersRead, token);
 				response.EnsureSuccessStatusCode();
@@ -144,7 +144,7 @@ public class YuresouTelegramPublisher(ILogger<YuresouTelegramPublisher> logger, 
 			catch (OperationCanceledException) { return; }
 			catch (Exception ex)
 			{
-				Logger.LogWarning(ex, "Yuresou訓練報API接続失敗。5秒後に再接続します");
+				Logger.LogWarning(ex, "模擬接続API接続失敗。5秒後に再接続します");
 				try { await Task.Delay(5000, token); }
 				catch (OperationCanceledException) { return; }
 			}
@@ -160,14 +160,14 @@ public class YuresouTelegramPublisher(ILogger<YuresouTelegramPublisher> logger, 
 			return;
 		}
 		var category = Categorize(xml);
-		var key = $"yuresou-{DateTime.Now:yyyyMMddHHmmssfff}";
+		var key = $"drill-{DateTime.Now:yyyyMMddHHmmssfff}";
 		// Telegram.Title は Control/Title と一致させる（受信側の種別判定に使われる）
 		var m = System.Text.RegularExpressions.Regex.Match(xml, "<Title>([^<]+)</Title>");
-		var title = m.Success ? m.Groups[1].Value : "訓練電文（Yuresou）";
-		OnTelegramArrived(category, new YuresouTelegram(key, title, xml));
+		var title = m.Success ? m.Groups[1].Value : "訓練電文（模擬）";
+		OnTelegramArrived(category, new DrillTelegram(key, title, xml));
 	}
 
-	private class YuresouTelegram(string key, string title, string xml)
+	private class DrillTelegram(string key, string title, string xml)
 		: Telegram(key, title, key, DateTime.Now)
 	{
 		public override Task<Stream> GetBodyAsync()

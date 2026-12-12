@@ -61,7 +61,7 @@ public static class KyoshinEewViewerApp
 		// 電文･外部連携
 		services.AddSingleton<DmdataRedundantTelegramPublisher>();
 		services.AddSingleton<JmaXmlTelegramPublisher>();
-		services.AddSingleton<KyoshinEewViewer.Services.TelegramPublishers.Yuresou.YuresouTelegramPublisher>();
+		services.AddSingleton<KyoshinEewViewer.Services.TelegramPublishers.Drill.DrillTelegramPublisher>();
 		services.AddSingleton<AxisInformationProvider>();
 
 		// 設定ページ

@@ -2,7 +2,7 @@ using KyoshinEewViewer.Core;
 using KyoshinEewViewer.Services.TelegramPublishers;
 using KyoshinEewViewer.Services.TelegramPublishers.Dmdata;
 using KyoshinEewViewer.Services.TelegramPublishers.JmaXml;
-using KyoshinEewViewer.Services.TelegramPublishers.Yuresou;
+using KyoshinEewViewer.Services.TelegramPublishers.Drill;
 using KyoshinEewViewer.Series.KyoshinMonitor.Services;
 
 using System;
@@ -22,7 +22,7 @@ public class TelegramProvideService : IDisposable
 	/// </summary>
 	public static Type[] DefaultPublisherTypes { get; } =
 	[
-		typeof(YuresouTelegramPublisher),
+		typeof(DrillTelegramPublisher),
 		typeof(DmdataRedundantTelegramPublisher),
 		typeof(JmaXmlTelegramPublisher),
 	];
@@ -421,28 +421,28 @@ public class TelegramProvideService : IDisposable
 	/// <param name="failed">ソース失効時に呼ばれる</param>
 	/// <summary>
 	/// 訓練検証用: 全カテゴリの表示状態と履歴を強制リセットし、
-	/// 模擬側（Yuresou訓練報API）の履歴再取得で表示を戻す。実サービスには触らない。
+	/// 模擬側（模擬接続API）の履歴再取得で表示を戻す。実サービスには触らない。
 	/// </summary>
-	public async Task ResetTrainingDisplayAsync()
+	public async Task ResetDrillDisplayAsync()
 	{
-		if (Environment.GetEnvironmentVariable("YURESOU_TRAINING") != "1")
+		if (Environment.GetEnvironmentVariable("KEVI_DRILL") != "1")
 			return;
 		foreach (var (category, subscribers) in Subscribers)
 		{
 			foreach (var s in subscribers)
 			{
-				try { await s.SourceSwitched("Yuresou訓練（リセット）", []); }
+				try { await s.SourceSwitched("訓練用（リセット）", []); }
 				catch (Exception ex) { Logger.LogError(ex, "表示リセット時にサブスクライバーで例外が発生しました。"); }
 			}
 		}
 		var categories = Subscribers.Where(s => s.Value.Count != 0).Select(s => s.Key).ToArray();
-		foreach (var publisher in Publishers.OfType<YuresouTelegramPublisher>())
+		foreach (var publisher in Publishers.OfType<DrillTelegramPublisher>())
 			publisher.RefreshHistory(categories);
 		// 強震モニタ観測点シミュレーションも平常状態へ戻す
 		KyoshinMonitorWatchService.RequestTrainingStationsReset();
 		try
 		{
-			var api = Config.Training.MockBaseUrl;
+			var api = Config.Drill.MockBaseUrl;
 			using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(3) };
 			await http.PostAsync(api + "/stations/reset", null);
 		}

@@ -394,26 +394,26 @@ public class DmdataRedundantTelegramPublisher : TelegramPublisher, IDisposable
 
 	public override Task InitializeAsync()
 	{
-		// 訓練検証時はYuresouの模擬DM-D.S.S（セルフホスト）へ接続する
-		if (Environment.GetEnvironmentVariable("YURESOU_TRAINING") == "1")
+		// 訓練検証時はローカルの模擬DM-D.S.S（セルフホスト）へ接続する
+		if (Environment.GetEnvironmentVariable("KEVI_DRILL") == "1")
 		{
-			var api = Config.Training.MockBaseUrl;
+			var api = Config.Drill.MockBaseUrl;
 			Config.Dmdata.ApiBaseUrl = api + "/dmdata";
 			Config.Dmdata.DataApiBaseUrl = api + "/dmdata";
 			Config.Dmdata.ReceiveTraining = true;
 			Config.Dmdata.UseRedundancy = false;
 			Config.Dmdata.UseWebSocket = true;
-			Credential = new OAuthClientCredential(ClientBuilder.HttpClient, RequiredScope, "yuresou-training", "yuresou-training");
+			Credential = new OAuthClientCredential(ClientBuilder.HttpClient, RequiredScope, "drill-mock", "drill-mock");
 			ApiClient = BuildApiClient(Credential);
 			DataProcessor.SetApiClient(ApiClient);
 			_configSubscription = Observable.CombineLatest(
-					Config.Training.ObservePropertyChanged(x => x.MockHost).AsUnitObservable(),
-					Config.Training.ObservePropertyChanged(x => x.MockPort).AsUnitObservable())
+					Config.Drill.ObservePropertyChanged(x => x.MockHost).AsUnitObservable(),
+					Config.Drill.ObservePropertyChanged(x => x.MockPort).AsUnitObservable())
 				.Skip(1)
 				.Throttle(TimeSpan.FromSeconds(1))
 				.SubscribeLoggingErrors(async _ =>
 				{
-					var api2 = Config.Training.MockBaseUrl;
+					var api2 = Config.Drill.MockBaseUrl;
 					Config.Dmdata.ApiBaseUrl = api2 + "/dmdata";
 					Config.Dmdata.DataApiBaseUrl = api2 + "/dmdata";
 					ApiClient = BuildApiClient(Credential);
@@ -466,8 +466,8 @@ public class DmdataRedundantTelegramPublisher : TelegramPublisher, IDisposable
 	private IDmdataV2ApiClient BuildApiClient(OAuthCredential credential)
 	{
 		// 訓練検証時は模擬サーバー向けダミー認証（実OAuthへは行かない）
-		var builder = Environment.GetEnvironmentVariable("YURESOU_TRAINING") == "1"
-			? ClientBuilder.UseApiKey("yuresou-training")
+		var builder = Environment.GetEnvironmentVariable("KEVI_DRILL") == "1"
+			? ClientBuilder.UseApiKey("drill-mock")
 			: ClientBuilder.UseOAuth(credential);
 		if (!string.IsNullOrWhiteSpace(Config.Dmdata.ApiBaseUrl))
 			builder = builder.SetApiBaseUrl(Config.Dmdata.ApiBaseUrl);

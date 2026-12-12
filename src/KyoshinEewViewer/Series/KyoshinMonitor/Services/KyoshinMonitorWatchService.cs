@@ -195,8 +195,8 @@ public class KyoshinMonitorWatchService
 		if (ShakeDetectionEngine.Points == null)
 			return;
 
-		// Yuresou訓練検証: 実強震モニタへ接続せず、ローカル模擬ストリームで観測点を駆動する
-		if (Environment.GetEnvironmentVariable("YURESOU_TRAINING") == "1")
+		// 訓練検証: 実強震モニタへ接続せず、ローカル模擬ストリームで観測点を駆動する
+		if (Environment.GetEnvironmentVariable("KEVI_DRILL") == "1")
 		{
 			await TimerElapsedTraining(time);
 			return;
@@ -659,7 +659,7 @@ public class KyoshinMonitorWatchService
 	private static readonly HttpClient TrainingHttp = new() { Timeout = TimeSpan.FromSeconds(3) };
 	private DateTime _trainingLastFetch = DateTime.MinValue;
 
-	// 強震モニタのリアルタイム震度カラースケール（Yuresou側と同一の停止点）
+	// 強震モニタのリアルタイム震度カラースケール（模擬側と同一の停止点）
 	private static SKColor TrainingIntensityColor(double v)
 	{
 		(double V, byte R, byte G, byte B)[] stops =
@@ -691,7 +691,7 @@ public class KyoshinMonitorWatchService
 		LastElapsedDelayedTime = time;
 		try
 		{
-			var api = Config.Training.MockBaseUrl;
+			var api = Config.Drill.MockBaseUrl;
 			var json = await TrainingHttp.GetStringAsync(api + "/stations.json");
 			using var doc = JsonDocument.Parse(json);
 			var root = doc.RootElement;
@@ -742,8 +742,8 @@ public class KyoshinMonitorWatchService
 		}
 		catch (Exception ex)
 		{
-			Logger.LogDebug(ex, "Yuresou観測点ストリーム取得失敗");
-			UpdateWarningMessage("Yuresou観測点ストリームに接続できません。");
+			Logger.LogDebug(ex, "模擬観測点ストリーム取得失敗");
+			UpdateWarningMessage("模擬観測点ストリームに接続できません。");
 			RealtimeDataUpdated?.Invoke((time, ShakeDetectionEngine.Points!, []));
 		}
 	}
