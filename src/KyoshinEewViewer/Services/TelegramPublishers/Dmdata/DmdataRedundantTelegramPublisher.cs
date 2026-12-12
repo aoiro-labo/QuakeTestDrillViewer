@@ -470,6 +470,9 @@ public class DmdataRedundantTelegramPublisher : TelegramPublisher, IDisposable
 
 	public async override Task<InformationCategory[]> GetSupportedCategoriesAsync()
 	{
+		// 訓練検証時はDM-D.S.Sへ接続しない（本家とクライアントが重複し冗長接続が競合するため）
+		if (Environment.GetEnvironmentVariable("YURESOU_TRAINING") == "1")
+			return [];
 		if (Credential == null)
 			return [];
 		if (ApiClient == null)
