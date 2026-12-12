@@ -105,7 +105,8 @@ public partial class UpdateCheckService : ObservableObject
 		Client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "KEVi;" + Utils.Version);
 		CheckUpdateTask = new Timer(async s =>
 		{
-			if (!config.Update.Enable)
+			// 訓練検証ビルドでは更新通知を出さない
+			if (!config.Update.Enable || Environment.GetEnvironmentVariable("YURESOU_TRAINING") == "1")
 				return;
 
 			try
