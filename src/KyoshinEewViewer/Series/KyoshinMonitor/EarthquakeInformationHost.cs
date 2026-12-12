@@ -266,9 +266,25 @@ public abstract partial class EarthquakeInformationHost(bool isReplay, KyoshinEe
 		// MapPadding = targetEews.Any() ? new Thickness(310, 0, 0, 0) : new Thickness(0);
 
 		// 初回移動時は MustBound を設定しないようにしてズームを適切に動作させるようにする
-		MapNavigationRequest = new(
-			new(minLat, minLng, maxLat - minLat, maxLng - minLng),
-			MapNavigationRequest != null ? new(minLat2, minLng2, maxLat2 - minLat2, maxLng2 - minLng2) : null
-		);
+		var bound = new Avalonia.Rect(minLat, minLng, maxLat - minLat, maxLng - minLng);
+		var mustBound = MapNavigationRequest != null
+			? new Avalonia.Rect(minLat2, minLng2, maxLat2 - minLat2, maxLng2 - minLng2)
+			: (Avalonia.Rect?)null;
+		// 観測点更新のたびに同じ範囲で要求を出し直すと、毎秒ナビゲーションが
+		// 再開してズームが往復するため、範囲が変わったときだけ要求する
+		if (MapNavigationRequest is { } current
+			&& current.Bound is { } currentBound
+			&& Math.Abs(currentBound.X - bound.X) < 0.0001
+			&& Math.Abs(currentBound.Y - bound.Y) < 0.0001
+			&& Math.Abs(currentBound.Width - bound.Width) < 0.0001
+			&& Math.Abs(currentBound.Height - bound.Height) < 0.0001
+			&& ((current.MustBound == null && mustBound == null)
+				|| (current.MustBound is { } currentMust && mustBound is { } newMust
+					&& Math.Abs(currentMust.X - newMust.X) < 0.0001
+					&& Math.Abs(currentMust.Y - newMust.Y) < 0.0001
+					&& Math.Abs(currentMust.Width - newMust.Width) < 0.0001
+					&& Math.Abs(currentMust.Height - newMust.Height) < 0.0001)))
+			return;
+		MapNavigationRequest = new(bound, mustBound);
 	}
 }
