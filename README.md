@@ -1,14 +1,20 @@
 # KyoshinEewViewer for ingen [訓練用]
 
 > [!WARNING]
-> このリポジトリは本家 [KyoshinEewViewer for ingen](https://github.com/ingen084/KyoshinEewViewerIngen) の訓練・検証用の派生です。
-> 環境変数 `KEVI_DRILL=1` を付けて起動すると訓練モードになり、疑似電文（訓練電文のみ）をローカルの模擬接続で受け取ります。訓練モードでは実サービスへ接続しません。
-> `KEVI_DRILL` を付けずに起動した場合は、通常のKEViとして実サービスへ接続できます。ただし、この派生は訓練・検証を目的としているため、実地震の監視には本家を使ってください。
-> 配布する場合は本家の fork-policy（名称・アイコンを本家と区別できる形にすることなど）に従ってください。
+> 本リポジトリは本家 KyoshinEewViewer for ingen の訓練・検証を目的とした派生です。
 
+### 起動モードと接続先
+
+- 訓練モード（`KEVI_DRILL=1`を指定して起動）: ローカルの模擬接続で疑似電文（訓練電文のみ）を受信します。実サービスへは接続しません。
+- 通常モード（`KEVI_DRILL`未指定で起動）: 通常のKEViと同様に実サービスへ接続できます。
+
+### 注意事項
+
+- 実地震の監視: 本派生は訓練・検証用です。実際の地震監視には本家を利用してください。
+- 再配布: 配布する場合は本家のfork-policy.md（名称やアイコンを本家と区別できるようにすること等）に従ってください。
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/ingen084/KyoshinEewViewerIngen/develop/kevi_icon.png" width="128">
+<img src="kevi_icon.png" width="128">
 </p>
 
 ![downloads-latest](https://img.shields.io/github/downloads/ingen084/KyoshinEewViewerIngen/latest/total)
