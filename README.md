@@ -8,6 +8,15 @@
 - 実地震の監視: 本派生は訓練・検証用です。実際の地震監視には本家を利用してください。
 - 再配布: 配布する場合は本家のfork-policy.md（名称やアイコンを本家と区別できるようにすること等）に従ってください。
 
+## 関連ソフト・資料
+
+- [Yuresou](https://github.com/aoiro-labo/Yuresou)
+  疑似電文を作って模擬配信するシナリオ作成ソフトです。QTDVの模擬接続先として使えます。
+- [Quake Test Drill Peer from P2PQuake（QTDP）](https://github.com/aoiro-labo/QuakeTestDrillPeer)
+  P2P地震情報をもとにした訓練専用の派生です。
+- [模擬接続の飛ばし方](docs/mock-connection.md)
+  Yuresouを使わずに模擬配信を用意する場合の接続先・形式・訓練標記と、電文リファレンスへのリンク集です。
+
 <p align="center">
 <img src="kevi_icon.png" width="128">
 </p>
