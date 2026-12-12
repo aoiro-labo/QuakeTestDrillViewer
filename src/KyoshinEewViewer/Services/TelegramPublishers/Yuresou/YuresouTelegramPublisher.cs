@@ -87,11 +87,17 @@ public class YuresouTelegramPublisher(ILogger<YuresouTelegramPublisher> logger) 
 			OnHistoryTelegramArrived("揺想 Yuresou（疑似電文）", category, []);
 	}
 
-	private static InformationCategory Categorize(string xml) =>
-		xml.Contains("VXSE43") || xml.Contains("緊急地震速報（警報）") ? InformationCategory.EewWarning :
-		xml.Contains("VXSE45") || xml.Contains("緊急地震速報（地震動予報）") ? InformationCategory.EewForecast :
-		xml.Contains("VTSE41") || xml.Contains("VTSE51") || xml.Contains("津波警報") ? InformationCategory.Tsunami :
+	// 予報電文の本文にも警戒区域の区分名「緊急地震速報（警報）」が含まれるため、
+	// Control/Title（最初のTitle要素）で判定し、予報を先に見る
+	private static InformationCategory Categorize(string xml)
+	{
+		var m = System.Text.RegularExpressions.Regex.Match(xml, "<Title>([^<]+)</Title>");
+		var title = m.Success ? m.Groups[1].Value : "";
+		return title.Contains("地震動予報") || title == "緊急地震速報（予報）" ? InformationCategory.EewForecast :
+		title == "緊急地震速報（警報）" ? InformationCategory.EewWarning :
+		xml.Contains("VTSE41") || xml.Contains("VTSE51") || title.Contains("津波") ? InformationCategory.Tsunami :
 		InformationCategory.Earthquake;
+	}
 
 	/// <summary>表示リセット後に模擬側の履歴を再取得して表示を戻す</summary>
 	public void RefreshHistory(InformationCategory[] categories)
