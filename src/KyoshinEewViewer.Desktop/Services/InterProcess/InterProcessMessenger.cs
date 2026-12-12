@@ -38,7 +38,7 @@ public sealed class InterProcessException(string message, Exception? innerExcept
 /// </summary>
 public sealed class InterProcessMessenger : IDisposable
 {
-	private const string EndpointPrefix = "KyoshinEewViewerIngen.";
+	private const string EndpointPrefix = "QTDV.";
 	private const int MaxFrameLength = 1024 * 1024;
 	private static readonly TimeSpan ConnectTimeout = TimeSpan.FromSeconds(1);
 	private static readonly TimeSpan ExchangeTimeout = TimeSpan.FromSeconds(5);

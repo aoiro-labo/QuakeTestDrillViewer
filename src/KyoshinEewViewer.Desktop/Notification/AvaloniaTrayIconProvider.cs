@@ -70,7 +70,7 @@ public class AvaloniaTrayIconProvider : TrayIconProvider
 	{
 		// macOS のメニューバーはモノクロのテンプレート画像が推奨のため専用素材を使う (他 OS はカラーのアプリアイコン)
 		var name = OperatingSystem.IsMacOS() ? "tray-icon-template" : NotificationProvider.ApplicationId;
-		using var asset = AssetLoader.Open(new Uri($"avares://KyoshinEewViewer.Desktop/Notification/Assets/{name}.png"));
+		using var asset = AssetLoader.Open(new Uri($"avares://QTDV/Notification/Assets/{name}.png"));
 		return new WindowIcon(asset);
 	}
 

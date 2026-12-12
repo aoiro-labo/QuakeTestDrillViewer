@@ -144,7 +144,7 @@ internal static class WindowsToastIdentity
 			PlatformDirectories.EnsureDirectoryExists(dir);
 			var path = Path.Combine(dir, "notification-icon.png");
 
-			using var asset = AssetLoader.Open(new Uri($"avares://KyoshinEewViewer.Desktop/Notification/Assets/{NotificationProvider.ApplicationId}.png"));
+			using var asset = AssetLoader.Open(new Uri($"avares://QTDV/Notification/Assets/{NotificationProvider.ApplicationId}.png"));
 			using var memory = new MemoryStream();
 			asset.CopyTo(memory);
 			var icon = memory.ToArray();

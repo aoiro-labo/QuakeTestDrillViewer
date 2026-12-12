@@ -38,7 +38,7 @@ internal static class Program
 		{
 			OverlayPopups = true,
 			// .desktop の StartupWMClass と一致させ、通知・タスクバーでアプリと紐付ける
-			WmClass = "KyoshinEewViewer",
+			WmClass = "QTDV",
 		})
 		.With(new MacOSPlatformOptions
 		{

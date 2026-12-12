@@ -145,7 +145,7 @@ public static class LinuxDesktopEntry
 			return;
 
 		Directory.CreateDirectory(iconDir);
-		using var asset = AssetLoader.Open(new Uri($"avares://KyoshinEewViewer.Desktop/Notification/Assets/{NotificationProvider.ApplicationId}.png"));
+		using var asset = AssetLoader.Open(new Uri($"avares://QTDV/Notification/Assets/{NotificationProvider.ApplicationId}.png"));
 		using var file = File.Create(iconPath);
 		asset.CopyTo(file);
 	}

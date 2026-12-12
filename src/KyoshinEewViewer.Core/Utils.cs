@@ -101,7 +101,7 @@ public static class Utils
 	};
 
 	public static bool IsAppRunning => true
-		? Process.GetProcessesByName("KyoshinEewViewer.Desktop").Count(p => p.Responding) > 1
+		? Process.GetProcessesByName("QTDV").Count(p => p.Responding) > 1
 		: Process.GetProcessesByName("KyoshinEewViewer").Count(p => p.Responding) > 1;
 
 	/// <summary>

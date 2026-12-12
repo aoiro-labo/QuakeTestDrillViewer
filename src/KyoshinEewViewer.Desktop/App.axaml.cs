@@ -131,7 +131,7 @@ public class App : Application
 						// 結合テスト時は既存インスタンスの検知で止まらないようにする
 						StartupOptions.Current?.IsIntegrationTestRun != true &&
 #endif
-						Process.GetProcessesByName("KyoshinEewViewer.Desktop").Concat(Process.GetProcessesByName("KyoshinEewViewer")).Count(p => p.Responding) > 1)
+						Process.GetProcessesByName("QTDV").Count(p => p.Responding) > 1)
 					{
 						// 設定に応じて処理を分岐
 						if (config.FocusExistingInstanceOnDuplicate

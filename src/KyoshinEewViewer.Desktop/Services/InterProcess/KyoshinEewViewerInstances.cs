@@ -16,7 +16,7 @@ namespace KyoshinEewViewer.Desktop.Services.InterProcess;
 public static class KyoshinEewViewerInstances
 {
 	/// <summary>配布版とデバッグ実行時の実行ファイル名</summary>
-	private static readonly string[] ProcessNames = ["KyoshinEewViewer", "KyoshinEewViewer.Desktop"];
+	private static readonly string[] ProcessNames = ["QTDV"];
 
 	/// <summary>
 	/// 自分以外に動いている QTDV のプロセス ID を返す
