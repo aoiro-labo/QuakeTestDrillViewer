@@ -192,7 +192,7 @@ public partial class EewTelegramSubscriber : ObservableObject
 
 					var earthquake = report.EewBody.Earthquake ?? throw new Exception("Earthquake 要素が見つかりません");
 					var warningAreas = report.EewBody.Intensity?.Forecast?.Prefs.SelectMany(p => p.Areas.Where(a => a.Category.Kind.CodeAsInt is 10 or 11 or 19)).ToArray();
-					EewController.UpdateWarning(new Models.Eew
+					var warningEew = new Models.Eew
 					{
 						Id = report.Head.EventId,
 						IsTraining = isTraining,
@@ -211,8 +211,18 @@ public partial class EewTelegramSubscriber : ObservableObject
 							Magnitude = earthquake.Magnitude.ValueAsFloat is { } m && !float.IsNaN(m) ? m : null,
 							Depth = CoordinateConverter.GetDepth(earthquake.Hypocenter.Area.Coordinate.Value) ?? -1,
 							IsTemporary = earthquake.Condition == "仮定震源要素",
+							Accuracy = new EewHypocenterAccuracy
+							{
+								IsLocked = earthquake.Hypocenter.Accuracy.EpicenterRank2AsInt == 9,
+								LocationAccuracy = earthquake.Hypocenter.Accuracy.EpicenterRankAsInt,
+								DepthAccuracy = earthquake.Hypocenter.Accuracy.DepthRankAsInt,
+								MagnitudeAccuracy = earthquake.Hypocenter.Accuracy.MagnitudeCalculationRankAsInt,
+							},
 						},
-
+						IntensityForecastMap = report.EewBody.Intensity?.Forecast?.Prefs
+							.SelectMany(p => p.Areas.Select(a => (a.CodeAsInt, (a.ForecastIntTo == "over" ? a.ForecastIntFrom : a.ForecastIntTo).ToJmaIntensity())))
+							.Where(a => a.Item2 != JmaIntensity.Unknown)
+							.ToDictionary(k => k.CodeAsInt, v => v.Item2),
 						IsWarning = true,
 						WarningAreas = new EewWarningAreas
 						{
@@ -222,7 +232,12 @@ public partial class EewTelegramSubscriber : ObservableObject
 							Names = EewAreaGroups.Compressor.Compress(warningAreas?.Select(a => a.Name).ToArray() ?? []),
 							IsWarningTelegram = true,
 						},
-					}, t.ArrivalTime);
+					};
+					EewController.UpdateWarning(warningEew, t.ArrivalTime);
+					// Yuresou訓練検証: 予報が警報へ切り替わった後は警報電文しか来ないため、
+					// 警報電文でも本体（報数・規模・最大震度）を更新して表示を追随させる
+					if (Environment.GetEnvironmentVariable("YURESOU_TRAINING") == "1")
+						EewController.Update(warningEew, t.ArrivalTime);
 				}
 				catch (Exception ex)
 				{
