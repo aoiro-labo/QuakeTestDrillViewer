@@ -1,3 +1,9 @@
+## Quake Test Drill Viewer from KEVi（QTDV）
+
+KyoshinEewViewer for ingen をもとにした非公式の訓練・検証用派生です。本体のライセンスは MIT License で、著作権表示は派生元の LICENSE にあります。配布する場合は本家の fork-policy.md（名称やアイコンを本家と区別できるようにすること、作者が運用・契約している資源を差し替えるか無効にすること等）に従ってください。
+
+## サードパーティライセンス
+
 ## [Avalonia](https://github.com/AvaloniaUI/Avalonia)
 
 The MIT License (MIT)

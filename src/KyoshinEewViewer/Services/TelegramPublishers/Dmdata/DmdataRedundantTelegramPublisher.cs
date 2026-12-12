@@ -208,7 +208,7 @@ public class DmdataRedundantTelegramPublisher : TelegramPublisher, IDisposable
 		CacheService = cacheService;
 		ClientBuilder = clientBuilder
 			.Referrer(new Uri("https://github.com/aoiro-labo/KyoshinEewViewerIngen"))
-			.UserAgent($"KEViDrill_{Utils.Version}");
+			.UserAgent($"QTDV_{Utils.Version}");
 		CredentialFactory = credentialFactory;
 
 		ConnectionManager = new DmdataConnectionManager(AppLog.Create<DmdataConnectionManager>(), createSocketController);
@@ -494,7 +494,7 @@ public class DmdataRedundantTelegramPublisher : TelegramPublisher, IDisposable
 			ClientBuilder.HttpClient,
 			Config.Dmdata.OAuthClientId,
 			RequiredScope.Concat(AdditionalScope).ToArray(),
-			"KEVi 訓練版",
+			"Quake Test Drill Viewer",
 			UrlOpener.OpenUrl,
 			token: cancellationToken);
 		Credential = credentials;

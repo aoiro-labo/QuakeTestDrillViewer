@@ -1,7 +1,7 @@
-# KEVi 訓練版
+# Quake Test Drill Viewer from KEVi
 
 > [!WARNING]
-> 本リポジトリは本家 KyoshinEewViewer for ingen の訓練・検証を目的とした派生です。訓練専用で、ローカルの模擬接続で疑似電文（訓練電文のみ）を受信します。実サービスへは接続しません。
+> 本リポジトリは本家 KyoshinEewViewer for ingen をもとにした非公式の訓練・検証用派生です。訓練専用で、ローカルの模擬接続で疑似電文（訓練電文のみ）を受信します。実サービスへは接続しません。
 
 ### 注意事項
 
@@ -18,7 +18,7 @@
 
 ## 概要
 
-**KEVi 訓練版**は、KyoshinEewViewer for ingen をもとにした訓練・検証専用の派生です。強震ネットワークの観測データや気象庁からの緊急地震速報・地震情報を統合し、包括的な地震監視システムを提供します。
+Quake Test Drill Viewer from KEVi（QTDV）は、KyoshinEewViewer for ingen をもとにした非公式の訓練・検証専用の派生です。強震ネットワークの観測データや気象庁からの緊急地震速報・地震情報を統合し、包括的な地震監視システムを提供します。
 
 ### 主な機能
 

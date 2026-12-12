@@ -124,7 +124,7 @@ public class LinuxNotificationProvider : NotificationProvider
 				{
 					"-u", level,
 					"-a", ApplicationName,
-					$"[KEVi] {request.Title}",
+					$"[QTDV] {request.Title}",
 					request.Message,
 				},
 				UseShellExecute = false,

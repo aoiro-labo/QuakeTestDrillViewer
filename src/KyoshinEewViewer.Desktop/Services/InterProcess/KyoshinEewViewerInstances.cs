@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 namespace KyoshinEewViewer.Desktop.Services.InterProcess;
 
 /// <summary>
-/// 同じマシンで動いている KEVi のインスタンスを探し、インスタンス間通信でやりとりする
+/// 同じマシンで動いている QTDV のインスタンスを探し、インスタンス間通信でやりとりする
 /// </summary>
 public static class KyoshinEewViewerInstances
 {
@@ -19,7 +19,7 @@ public static class KyoshinEewViewerInstances
 	private static readonly string[] ProcessNames = ["KyoshinEewViewer", "KyoshinEewViewer.Desktop"];
 
 	/// <summary>
-	/// 自分以外に動いている KEVi のプロセス ID を返す
+	/// 自分以外に動いている QTDV のプロセス ID を返す
 	/// </summary>
 	public static List<int> GetOtherProcessIds()
 	{

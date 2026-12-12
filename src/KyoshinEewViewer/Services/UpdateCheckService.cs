@@ -102,7 +102,7 @@ public partial class UpdateCheckService : ObservableObject
 		ExecutablePath = executablePath;
 		ProcessId = processId;
 		Shutdown = shutdown;
-		Client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "KEViDrill;" + Utils.Version);
+		Client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "QTDV;" + Utils.Version);
 		CheckUpdateTask = new Timer(async s =>
 		{
 			// 訓練検証ビルドでは更新通知を出さない

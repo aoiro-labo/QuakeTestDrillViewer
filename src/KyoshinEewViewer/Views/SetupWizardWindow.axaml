@@ -18,7 +18,7 @@
         Background="{DynamicResource MainBackgroundColor}" Foreground="{DynamicResource SubForegroundColor}"
         FontFamily="{StaticResource MainFont}" FontWeight="Regular"
         Icon="/Assets/logo.ico"
-        Title="セットアップウィザード - KEVi 訓練版">
+        Title="セットアップウィザード - Quake Test Drill Viewer">
     <Panel>
 	<Grid RowDefinitions="*,1,auto">
 		<Border Background="{DynamicResource DockTitleBackgroundColor}">

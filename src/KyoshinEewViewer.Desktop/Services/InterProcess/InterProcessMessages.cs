@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace KyoshinEewViewer.Desktop.Services.InterProcess;
 
 /// <summary>
-/// KEVi のインスタンス間でやりとりするメッセージ
+/// QTDV のインスタンス間でやりとりするメッセージ
 /// </summary>
 public static class InterProcessMessages
 {

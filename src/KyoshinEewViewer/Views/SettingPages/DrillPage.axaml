@@ -57,7 +57,7 @@
                     </ComboBox>
                 </ui:FASettingsExpander.Footer>
             </ui:FASettingsExpander>
-            <ui:FASettingsExpander Header="強震モニタ観測点のホスト" Description="ホストもポートも変える場合に使います">
+            <ui:FASettingsExpander Header="強震モニタ観測点のホスト" IsVisible="{Binding Config.Drill.StationEndpoint.UseCustomHost}" Description="ホストもポートも変える場合に使います">
                 <ui:FASettingsExpander.IconSource>
                     <ui:FAFontIconSource Glyph="&#xf0c1;" FontFamily="{StaticResource IconFont}" />
                 </ui:FASettingsExpander.IconSource>
@@ -65,7 +65,7 @@
                     <TextBox Text="{Binding Config.Drill.StationEndpoint.Host}" IsEnabled="{Binding Config.Drill.StationEndpoint.UseCustomHost}" Width="180" VerticalAlignment="Stretch" />
                 </ui:FASettingsExpander.Footer>
             </ui:FASettingsExpander>
-            <ui:FASettingsExpander Header="強震モニタ観測点のポート" Description="ポートを変える場合に使います">
+            <ui:FASettingsExpander Header="強震モニタ観測点のポート" IsVisible="{Binding Config.Drill.StationEndpoint.UseCustomPort}" Description="ポートを変える場合に使います">
                 <ui:FASettingsExpander.IconSource>
                     <ui:FAFontIconSource Glyph="&#xf1e6;" FontFamily="{StaticResource IconFont}" />
                 </ui:FASettingsExpander.IconSource>
@@ -93,7 +93,7 @@
                     </ComboBox>
                 </ui:FASettingsExpander.Footer>
             </ui:FASettingsExpander>
-            <ui:FASettingsExpander Header="DM-D.S.Sのホスト" Description="ホストもポートも変える場合に使います">
+            <ui:FASettingsExpander Header="DM-D.S.Sのホスト" IsVisible="{Binding Config.Drill.DmdataEndpoint.UseCustomHost}" Description="ホストもポートも変える場合に使います">
                 <ui:FASettingsExpander.IconSource>
                     <ui:FAFontIconSource Glyph="&#xf0c1;" FontFamily="{StaticResource IconFont}" />
                 </ui:FASettingsExpander.IconSource>
@@ -101,7 +101,7 @@
                     <TextBox Text="{Binding Config.Drill.DmdataEndpoint.Host}" IsEnabled="{Binding Config.Drill.DmdataEndpoint.UseCustomHost}" Width="180" VerticalAlignment="Stretch" />
                 </ui:FASettingsExpander.Footer>
             </ui:FASettingsExpander>
-            <ui:FASettingsExpander Header="DM-D.S.Sのポート" Description="ポートを変える場合に使います">
+            <ui:FASettingsExpander Header="DM-D.S.Sのポート" IsVisible="{Binding Config.Drill.DmdataEndpoint.UseCustomPort}" Description="ポートを変える場合に使います">
                 <ui:FASettingsExpander.IconSource>
                     <ui:FAFontIconSource Glyph="&#xf1e6;" FontFamily="{StaticResource IconFont}" />
                 </ui:FASettingsExpander.IconSource>
@@ -129,7 +129,7 @@
                     </ComboBox>
                 </ui:FASettingsExpander.Footer>
             </ui:FASettingsExpander>
-            <ui:FASettingsExpander Header="防災情報XMLのホスト" Description="ホストもポートも変える場合に使います">
+            <ui:FASettingsExpander Header="防災情報XMLのホスト" IsVisible="{Binding Config.Drill.JmaXmlEndpoint.UseCustomHost}" Description="ホストもポートも変える場合に使います">
                 <ui:FASettingsExpander.IconSource>
                     <ui:FAFontIconSource Glyph="&#xf0c1;" FontFamily="{StaticResource IconFont}" />
                 </ui:FASettingsExpander.IconSource>
@@ -137,7 +137,7 @@
                     <TextBox Text="{Binding Config.Drill.JmaXmlEndpoint.Host}" IsEnabled="{Binding Config.Drill.JmaXmlEndpoint.UseCustomHost}" Width="180" VerticalAlignment="Stretch" />
                 </ui:FASettingsExpander.Footer>
             </ui:FASettingsExpander>
-            <ui:FASettingsExpander Header="防災情報XMLのポート" Description="ポートを変える場合に使います">
+            <ui:FASettingsExpander Header="防災情報XMLのポート" IsVisible="{Binding Config.Drill.JmaXmlEndpoint.UseCustomPort}" Description="ポートを変える場合に使います">
                 <ui:FASettingsExpander.IconSource>
                     <ui:FAFontIconSource Glyph="&#xf1e6;" FontFamily="{StaticResource IconFont}" />
                 </ui:FASettingsExpander.IconSource>
@@ -165,7 +165,7 @@
                     </ComboBox>
                 </ui:FASettingsExpander.Footer>
             </ui:FASettingsExpander>
-            <ui:FASettingsExpander Header="電文の更新・履歴のホスト" Description="ホストもポートも変える場合に使います">
+            <ui:FASettingsExpander Header="電文の更新・履歴のホスト" IsVisible="{Binding Config.Drill.SseHistoryEndpoint.UseCustomHost}" Description="ホストもポートも変える場合に使います">
                 <ui:FASettingsExpander.IconSource>
                     <ui:FAFontIconSource Glyph="&#xf0c1;" FontFamily="{StaticResource IconFont}" />
                 </ui:FASettingsExpander.IconSource>
@@ -173,12 +173,38 @@
                     <TextBox Text="{Binding Config.Drill.SseHistoryEndpoint.Host}" IsEnabled="{Binding Config.Drill.SseHistoryEndpoint.UseCustomHost}" Width="180" VerticalAlignment="Stretch" />
                 </ui:FASettingsExpander.Footer>
             </ui:FASettingsExpander>
-            <ui:FASettingsExpander Header="電文の更新・履歴のポート" Description="ポートを変える場合に使います">
+            <ui:FASettingsExpander Header="電文の更新・履歴のポート" IsVisible="{Binding Config.Drill.SseHistoryEndpoint.UseCustomPort}" Description="ポートを変える場合に使います">
                 <ui:FASettingsExpander.IconSource>
                     <ui:FAFontIconSource Glyph="&#xf1e6;" FontFamily="{StaticResource IconFont}" />
                 </ui:FASettingsExpander.IconSource>
                 <ui:FASettingsExpander.Footer>
                     <NumericUpDown Value="{Binding Config.Drill.SseHistoryEndpoint.Port}" IsEnabled="{Binding Config.Drill.SseHistoryEndpoint.UseCustomPort}" Minimum="1" Maximum="65535" Width="180" VerticalAlignment="Stretch" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+
+
+            <TextBlock Text="表示時刻" FontWeight="Bold" Margin="10,20,10,5" />
+            <ui:FASettingsExpander Header="表示時刻の同期" Description="自動では模擬接続のシナリオ時刻を優先し、受け取れない場合は手動設定、無ければ実時刻を使います">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf017;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <ComboBox SelectedIndex="{Binding Config.Drill.TimeSyncMode}" Width="180" VerticalAlignment="Stretch">
+                        <ComboBoxItem Content="自動（模擬接続優先）" />
+                        <ComboBoxItem Content="手動設定" />
+                        <ComboBoxItem Content="実時刻" />
+                    </ComboBox>
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+            <ui:FASettingsExpander Header="手動の表示時刻" IsVisible="{Binding Config.Drill.ShowManualTimeSetting}" Description="yyyy-MM-dd HH:mm:ss 形式で入力し、適用するとその時刻から進みます">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf017;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <TextBox Text="{Binding Config.Drill.ManualDisplayTime}" Width="160" VerticalAlignment="Stretch" />
+                        <Button Content="適用" Command="{Binding ApplyManualDisplayTime}" VerticalAlignment="Stretch" />
+                    </StackPanel>
                 </ui:FASettingsExpander.Footer>
             </ui:FASettingsExpander>
 

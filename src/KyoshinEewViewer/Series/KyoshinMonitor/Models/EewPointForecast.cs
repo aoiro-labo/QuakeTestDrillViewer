@@ -53,7 +53,7 @@ public partial class EewPointForecast : ObservableObject
 
 	/// <summary>
 	/// 提供元が算出した揺れの到達時刻
-	/// KEVi では補正を行わない
+	/// QTDV では補正を行わない
 	/// </summary>
 	public DateTime? ArrivalTime { get; init; }
 

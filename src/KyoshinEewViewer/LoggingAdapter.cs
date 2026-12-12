@@ -96,7 +96,7 @@ public static class LoggingAdapter
 
 				PlatformDirectories.EnsureDirectoryExists(fullPath);
 
-				builder.AddFile(Path.Combine(fullPath, "KEVi_{0:yyyy}-{0:MM}-{0:dd}.log"), fileLoggerOpts =>
+				builder.AddFile(Path.Combine(fullPath, "QTDV_{0:yyyy}-{0:MM}-{0:dd}.log"), fileLoggerOpts =>
 				{
 					fileLoggerOpts.FormatLogFileName = fName => string.Format(fName, DateTime.Now);
 					fileLoggerOpts.HandleFileError = e =>
@@ -116,7 +116,7 @@ public static class LoggingAdapter
 							{
 								if (!Directory.Exists(fallbackPath))
 									Directory.CreateDirectory(fallbackPath);
-								e.UseNewLogFileName(Path.Combine(fallbackPath, "KEVi_{0:yyyy}-{0:MM}-{0:dd}.log"));
+								e.UseNewLogFileName(Path.Combine(fallbackPath, "QTDV_{0:yyyy}-{0:MM}-{0:dd}.log"));
 							}
 							catch
 							{
@@ -126,7 +126,7 @@ public static class LoggingAdapter
 						}
 						// ログファイルのオープンに失敗した場合
 						if (e.ErrorException is IOException)
-							e.UseNewLogFileName(Path.Combine(fullPath, $"KEVi_{{0:yyyy}}-{{0:MM}}-{{0:dd}}-{new Random().Next()}.log"));
+							e.UseNewLogFileName(Path.Combine(fullPath, $"QTDV_{{0:yyyy}}-{{0:MM}}-{{0:dd}}-{new Random().Next()}.log"));
 					};
 				});
 			}

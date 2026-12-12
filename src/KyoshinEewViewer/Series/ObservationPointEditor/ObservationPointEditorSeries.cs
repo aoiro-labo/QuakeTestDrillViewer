@@ -258,7 +258,7 @@ public class ObservationPointEditorSeries : SeriesBase
 			{
 				Version = 0,
 				PackedAt = DateTime.Now,
-				Source = "KEVi 訓練版",
+				Source = "Quake Test Drill Viewer",
 				DataVersion = textBox.Text ?? "",
 				CompressionMode = ObservationPointsCompressionMode.MessagePackCSharpLz4BlockArray,
 			});

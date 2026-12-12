@@ -6,7 +6,7 @@
         <TargetFramework>net11.0-android</TargetFramework>
         <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
         <Nullable>enable</Nullable>
-        <ApplicationId>net.aoiro.kevidrill</ApplicationId>
+        <ApplicationId>net.aoiro.qtdv</ApplicationId>
         <ApplicationVersion>1</ApplicationVersion>
         <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
         <AndroidPackageFormat>apk</AndroidPackageFormat>

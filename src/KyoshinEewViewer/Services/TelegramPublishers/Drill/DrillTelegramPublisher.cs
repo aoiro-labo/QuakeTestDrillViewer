@@ -42,6 +42,7 @@ public class DrillTelegramPublisher(ILogger<DrillTelegramPublisher> logger, Kyos
 			return;
 		Cts = new CancellationTokenSource();
 		_ = Task.Run(() => SubscribeAsync(Cts.Token));
+		_ = Task.Run(() => PollScenarioTimeAsync(Cts.Token));
 		_ = Task.Run(() => FetchHistoryAsync(categories, Cts.Token));
 	}
 
@@ -110,6 +111,28 @@ public class DrillTelegramPublisher(ILogger<DrillTelegramPublisher> logger, Kyos
 	{
 		Cts?.Cancel();
 		Cts = null;
+	}
+
+	// カスタムデータとしてシナリオ時刻を受け取る口。
+	// 模擬接続先が GET /time.json で {"time": "yyyy-MM-dd HH:mm:ss"} を返す場合に同期する
+	private async Task PollScenarioTimeAsync(CancellationToken token)
+	{
+		using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
+		while (!token.IsCancellationRequested)
+		{
+			try
+			{
+				var json = await client.GetStringAsync($"{BaseUrl}/time.json", token);
+				using var doc = JsonDocument.Parse(json);
+				if (doc.RootElement.TryGetProperty("time", out var el)
+					&& DateTime.TryParse(el.GetString(), out var scenarioTime))
+					TimerService.ReportScenarioTime(scenarioTime);
+			}
+			catch (OperationCanceledException) { return; }
+			catch { /* 時刻を返さない模擬接続先では観測点ストリームの時刻を使う */ }
+			try { await Task.Delay(2000, token); }
+			catch (OperationCanceledException) { return; }
+		}
 	}
 
 	private async Task SubscribeAsync(CancellationToken token)

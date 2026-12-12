@@ -217,47 +217,6 @@
                 </ui:FASettingsExpanderItem>
             </ui:FASettingsExpander>
 
-            <ui:FASettingsExpander Header="定期的に更新情報をチェックする">
-                <ui:FASettingsExpander.IconSource>
-                    <ui:FAFontIconSource Glyph="&#xf0ed;" FontFamily="{StaticResource IconFont}" />
-                </ui:FASettingsExpander.IconSource>
-                <ui:FASettingsExpander.Footer>
-                    <ToggleSwitch IsChecked="{Binding Config.Update.Enable}" OnContent="する" OffContent="しない" />
-                </ui:FASettingsExpander.Footer>
-
-                <ui:FASettingsExpanderItem Content="正式公開前のビルドを利用する" Description="開発中の新機能がご利用いただけますが、不安定の可能性があります。">
-                    <ui:FASettingsExpanderItem.Footer>
-                        <ToggleSwitch IsChecked="{Binding Config.Update.UsePreReleaseBuild}" OnContent="する" OffContent="しない" />
-                    </ui:FASettingsExpanderItem.Footer>
-                </ui:FASettingsExpanderItem>
-                <ui:FASettingsExpanderItem Content="安定版を利用する" Description="機能追加が遅い代わりに安定して利用できるバージョンです。整備までお待ちください。" IsEnabled="False">
-                    <ui:FASettingsExpanderItem.Footer>
-                        <ToggleSwitch IsChecked="{Binding !Config.Update.UseUnstableBuild}" OnContent="する" OffContent="しない" />
-                    </ui:FASettingsExpanderItem.Footer>
-                </ui:FASettingsExpanderItem>
-
-                <ui:FASettingsExpanderItem Content="自動更新を利用する(未実装)" IsEnabled="False">
-                    <ui:FASettingsExpanderItem.Footer>
-                        <ToggleSwitch IsChecked="false" OnContent="する" OffContent="しない" />
-                    </ui:FASettingsExpanderItem.Footer>
-                </ui:FASettingsExpanderItem>
-
-                <ui:FASettingsExpanderItem IsVisible="{Binding IsDebug}">
-                    <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Right">
-                        <TextBlock Text="開発者向け機能:" FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource SubForegroundColor}" />
-                        <Button Content="強制更新（動作確認用）" FontSize="11" Command="{Binding ForceStartUpdater}" />
-                    </StackPanel>
-                </ui:FASettingsExpanderItem>
-            </ui:FASettingsExpander>
-
-            <ui:FASettingsExpander Header="動作レポートを開発者に送信する" Description="処理時間の統計･エラー内容が送信されます。&#xA;送られた情報から開発者が個人を特定することはありません。&#xA;アプリケーションの安定化にご協力をお願いいたします。">
-                <ui:FASettingsExpander.IconSource>
-                    <ui:FAFontIconSource Glyph="&#xf188;" FontFamily="{StaticResource IconFont}" />
-                </ui:FASettingsExpander.IconSource>
-                <ui:FASettingsExpander.Footer>
-                    <ToggleSwitch IsChecked="{Binding Config.Update.SendCrashReport}" OnContent="する" OffContent="しない" />
-                </ui:FASettingsExpander.Footer>
-            </ui:FASettingsExpander>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

@@ -7,7 +7,7 @@ using System.Text.Json;
 namespace KyoshinEewViewer.Series.KyoshinMonitor.Services.Eew;
 
 /// <summary>
-/// EEW Client のメッセージを KEVi のモデルへ変換する
+/// EEW Client のメッセージを QTDV のモデルへ変換する
 /// </summary>
 public static class DmdataEewClientMessageConverter
 {

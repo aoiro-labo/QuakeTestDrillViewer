@@ -29,12 +29,12 @@ public abstract class NotificationProvider : IDisposable
 	/// アプリケーション識別子。
 	/// Linux の desktop-entry / Windows の AppUserModelID / macOS の CFBundleIdentifier すべてに共通で使用する
 	/// </summary>
-	public const string ApplicationId = "net.aoiro.kevi-drill";
+	public const string ApplicationId = "net.aoiro.qtdv";
 
 	/// <summary>
 	/// 通知に表示するアプリケーション名
 	/// </summary>
-	public const string ApplicationName = "KEVi 訓練版";
+	public const string ApplicationName = "Quake Test Drill Viewer";
 
 	public abstract void SendNotice(NotificationRequest request);
 

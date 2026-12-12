@@ -38,7 +38,7 @@ public partial class MainWindow : Window
 	{
 		InitializeComponent();
 
-		Client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "KEViDrillUpdater;" + Utils.Version);
+		Client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "QTDVUpdater;" + Utils.Version);
 		CloseButton.Tapped += (s, e) => Close();
 		DoUpdate();
 	}

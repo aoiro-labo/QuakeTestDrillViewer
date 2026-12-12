@@ -9,7 +9,7 @@
         x:Class="KyoshinEewViewer.Views.WindowThemeEditWindow"
         x:DataType="models:WindowTheme"
         d:DataContext="{x:Static models:WindowTheme.Dark}"
-        Title="ウィンドウテーマ編集 KEVi 訓練版" WindowStartupLocation="CenterOwner"
+        Title="ウィンドウテーマ編集 Quake Test Drill Viewer" WindowStartupLocation="CenterOwner"
         Background="{DynamicResource MainBackgroundColor}" Foreground="{DynamicResource MainForegroundColor}">
     <Window.Styles>
         <Style Selector="Label">

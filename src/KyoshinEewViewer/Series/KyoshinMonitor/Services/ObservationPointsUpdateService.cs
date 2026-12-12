@@ -40,7 +40,7 @@ public partial class ObservationPointsUpdateService : ObservableObject
 	{
 		Logger = logger;
 		Config = config;
-		Client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "KEViDrill;" + Utils.Version);
+		Client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "QTDV;" + Utils.Version);
 	}
 
 	/// <summary>

@@ -93,7 +93,7 @@ public class JmaXmlTelegramPublisher : TelegramPublisher
 		FixedFeedBaseUrl = feedBaseUrl == "https://www.data.jma.go.jp/developer/xml/feed/" ? null : feedBaseUrl;
 		RecoveryCheckTimer = timeProvider.CreateTimer(_ => _ = CheckRecoveryAsync(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
 
-		Client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", $"KEViDrill_{Utils.Version}");
+		Client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", $"QTDV_{Utils.Version}");
 		timer.TimerElapsed += async t =>
 		{
 			if (LastElapsedTime > t)

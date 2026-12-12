@@ -128,7 +128,7 @@ public partial class DmdataConnectionManager : ObservableObject, IDisposable
 
 		var parameter = new SocketStartRequestParameter(classifications)
 		{
-			AppName = $"KEVi v{appVersion}",
+			AppName = $"QTDV v{appVersion}",
 			Types = subscribingCategories
 				.Where(c => DmdataDataProcessor.GetTypesFromCategory(c).Length > 0)
 				.SelectMany(c => DmdataDataProcessor.GetTypesFromCategory(c))

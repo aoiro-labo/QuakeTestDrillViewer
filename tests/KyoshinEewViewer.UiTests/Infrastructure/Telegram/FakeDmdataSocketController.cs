@@ -36,7 +36,7 @@ internal sealed class FakeDmdataSocketController(SimulatedTelegramNetwork networ
 	public event EventHandler<AllConnectionsLostEventArgs>? AllConnectionsLost;
 	public event EventHandler<RedundancyRestoredEventArgs>? RedundancyRestored;
 	public event EventHandler<ConnectionErrorEventArgs>? ConnectionError;
-	// KEVi は使用しないため発生させない
+	// QTDV は使用しないため発生させない
 	public event EventHandler<RedundancyStatusChangedEventArgs>? RedundancyStatusChanged { add { } remove { } }
 
 	public Task ConnectAsync(SocketStartRequestParameter param, string[]? endpoints = null)

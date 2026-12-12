@@ -15,7 +15,7 @@ async Task OpenFile()
 {
 	var header = new ReplayFileHeader
 	{
-		SoftwareName = "KEViDrill-EarthquakeReplayFilePacker",
+		SoftwareName = "QTDV-EarthquakeReplayFilePacker",
 		CompressionMode = ReplayFileCompressionMode.GZip,
 	};
 	var data = new List<ReplayData>();
@@ -568,7 +568,7 @@ async Task SaveHourlyFile(string directory, DateTime hour, List<ReplayData> data
 
 	var header = new ReplayFileHeader
 	{
-		SoftwareName = "KEViDrill-EarthquakeReplayFilePacker",
+		SoftwareName = "QTDV-EarthquakeReplayFilePacker",
 		CompressionMode = ReplayFileCompressionMode.GZip,
 		StartTime = data.Min(d => d.Time),
 		EndTime = data.Max(d => d.Time),
@@ -589,12 +589,12 @@ async Task ImportDmdataEewTelegram(List<ReplayData> data)
 			builder.HttpClient,
 			"",
 			["eew.get.forecast", "eew.get.realtime", "eew.get.warning", "gd.earthquake", "gd.eew", "telegram.data", "telegram.get.earthquake", "telegram.list"],
-			"KEViDrill-EarthquakeReplayFilePacker",
+			"QTDV-EarthquakeReplayFilePacker",
 			url => Console.WriteLine($"以下の URL にアクセスして認証を行ってください。\n{url}")
 		);
 		try
 		{
-			var client = builder.UseOAuth(credential).UserAgent("KEViDrill-EarthquakeReplayFilePacker").BuildV2ApiClient();
+			var client = builder.UseOAuth(credential).UserAgent("QTDV-EarthquakeReplayFilePacker").BuildV2ApiClient();
 
 			var minTime = data.Min(d => d.Time);
 			var maxTime = data.Max(d => d.Time);

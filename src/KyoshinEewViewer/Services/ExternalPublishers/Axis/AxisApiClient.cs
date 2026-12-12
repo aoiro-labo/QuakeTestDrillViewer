@@ -15,7 +15,7 @@ public class AxisApiClient
 
 	public AxisApiClient()
 	{
-		HttpClient.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", $"KEViDrill_{Utils.Version}");
+		HttpClient.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", $"QTDV_{Utils.Version}");
 	}
 
 	public async Task<string[]> GetServers()

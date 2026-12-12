@@ -94,7 +94,7 @@ namespace KyoshinEewViewer.Properties {
         ///設定ウィンドウは右上の歯車アイコンのボタンを押すことで開くことができます。  
         ///このウィザードで設定した内容はごく一部で、かなり設定できる項目が多いので、自分好みにカスタマイズしてみてください。
         ///
-        ///KEVi 訓練版 はまだまだ開発中です。  
+        ///Quake Test Drill Viewer はまだまだ開発中です。  
         ///不具合や違和感がある場所がありましたら気軽に作者までお問い合わせください。  
         ///問い合わせ先は設定ウィンドウの一番下のタブに記載があります。
         ///
@@ -246,7 +246,7 @@ namespace KyoshinEewViewer.Properties {
         }
         
         /// <summary>
-        ///   KEVi 訓練版 へようこそ に類似しているローカライズされた文字列を検索します。
+        ///   Quake Test Drill Viewer へようこそ に類似しているローカライズされた文字列を検索します。
         /// </summary>
         public static string SetupWizardWelcomePageTitle {
             get {
@@ -255,7 +255,7 @@ namespace KyoshinEewViewer.Properties {
         }
         
         /// <summary>
-        ///   KEVi 訓練版 へよこそう に類似しているローカライズされた文字列を検索します。
+        ///   Quake Test Drill Viewer へよこそう に類似しているローカライズされた文字列を検索します。
         /// </summary>
         public static string SetupWizardWelcomePageTitleAlt {
             get {
@@ -267,7 +267,7 @@ namespace KyoshinEewViewer.Properties {
         ///   ## [Project DM-D.S.S](https://dmdata.jp/)とは
         ///
         ///WebSocketなどを利用してリアルタイムに地震情報などの配信を行うサービスです。(有料)  
-        ///KEVi 訓練版 ではデフォルトの状態で[防災情報XML(PULL型)](http://xml.kishou.go.jp/xmlpull.html)を使用して地震情報の受信を行いますが、この方法では発表から受信までに**1～3分程度**ラグが発生します。  
+        ///Quake Test Drill Viewer ではデフォルトの状態で[防災情報XML(PULL型)](http://xml.kishou.go.jp/xmlpull.html)を使用して地震情報の受信を行いますが、この方法では発表から受信までに**1～3分程度**ラグが発生します。  
         ///そこを DM-D.S.S を使用することで**数秒程度**に抑えることができ、テレビや企業が提供しているアプリと同等もしくはそれ以上の速度で情報の受信が可能になります。
         ///
         ///## 価格

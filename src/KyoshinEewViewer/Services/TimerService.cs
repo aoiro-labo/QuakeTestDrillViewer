@@ -50,7 +50,7 @@ public partial class TimerService
 	/// <summary>
 	/// 遅延タイマーから計算される現在時刻
 	/// </summary>
-	public DateTime CurrentDisplayTime => LastElapsedDelayedTime + (DateTime.Now - LastElapsedDelayedLocalTime);
+	public DateTime CurrentDisplayTime => ApplyDrillClock(LastElapsedDelayedTime + (DateTime.Now - LastElapsedDelayedLocalTime));
 
 	private DateTime LastElapsedDelayedTime { get; set; }
 	private DateTime LastElapsedDelayedLocalTime { get; set; }
@@ -58,7 +58,32 @@ public partial class TimerService
 	/// <summary>
 	/// メインタイマーから計算される現在時刻
 	/// </summary>
-	public DateTime CurrentTime => LastElapsedTime + (DateTime.Now - LastElapsedLocalTime);
+	public DateTime CurrentTime => ApplyDrillClock(LastElapsedTime + (DateTime.Now - LastElapsedLocalTime));
+
+	// 模擬接続から受け取ったシナリオ時刻（カスタムデータ）。観測点ストリームの time や
+	// 模擬接続先の /time.json から報告される
+	private static DateTime? _scenarioTime;
+	private static DateTime _scenarioReceivedAt;
+	public static void ReportScenarioTime(DateTime scenarioTime)
+	{
+		_scenarioTime = scenarioTime;
+		_scenarioReceivedAt = DateTime.Now;
+	}
+
+	private DateTime ApplyDrillClock(DateTime realTime)
+	{
+		switch (Config.Drill.TimeSyncMode)
+		{
+			case 2:
+				return realTime;
+			case 1:
+				return realTime.AddSeconds(Config.Drill.ManualTimeOffsetSeconds);
+			default:
+				if (_scenarioTime is { } scenario && (DateTime.Now - _scenarioReceivedAt) < TimeSpan.FromSeconds(10))
+					return scenario + (DateTime.Now - _scenarioReceivedAt);
+				return realTime.AddSeconds(Config.Drill.ManualTimeOffsetSeconds);
+		}
+	}
 
 	private DateTime LastElapsedTime { get; set; }
 	private DateTime LastElapsedLocalTime { get; set; }
@@ -71,7 +96,7 @@ public partial class TimerService
 		Config = config;
 		Logger = logger;
 		HttpClient = new HttpClient { Timeout = TimeSpan.FromMilliseconds(1000) };
-		HttpClient.DefaultRequestHeaders.TryAddWithoutValidation("UserAgent", "KEViDrillFallback");
+		HttpClient.DefaultRequestHeaders.TryAddWithoutValidation("UserAgent", "QTDVFallback");
 
 		RegularlyTimer = new Timer(s =>
 		{
@@ -96,7 +121,7 @@ public partial class TimerService
 				return;
 
 			IsDelayedTimerRunning = true;
-			DelayedTimerElapsed?.Invoke(DelayedTime);
+			DelayedTimerElapsed?.Invoke(ApplyDrillClock(DelayedTime));
 			LastElapsedDelayedTime = DelayedTime;
 			LastElapsedDelayedLocalTime = DateTime.Now;
 			IsDelayedTimerRunning = false;
@@ -111,7 +136,7 @@ public partial class TimerService
 			LastElapsedTime = t;
 			LastElapsedLocalTime = DateTime.Now;
 
-			TimerElapsed?.Invoke(t);
+			TimerElapsed?.Invoke(ApplyDrillClock(t));
 			return Task.CompletedTask;
 		};
 	}

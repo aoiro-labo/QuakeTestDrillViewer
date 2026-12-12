@@ -2,10 +2,11 @@
 
 ## プロジェクト概要
 
-**KyoshinEewViewer for ingen** — 日本の防災情報アプリケーション。
+**Quake Test Drill Viewer from KEVi（QTDV）**は、KyoshinEewViewer for ingen の非公式の訓練・検証専用派生。模擬接続専用で、実サービスへは接続しない。
 
 - C# .NET 11.0 + Avalonia UI によるクロスプラットフォーム対応
-- 強震モニタ・気象庁(JMA)の地震情報を監視し、緊急地震速報や地震情報をリアルタイム表示する
+- ローカルの模擬接続（DM-D.S.S、防災情報XML、強震モニタ観測点、電文の更新・履歴を模した経路）から疑似電文（訓練電文のみ）と観測点の値を受け取り、緊急地震速報や地震情報を表示する
+- 実地震の監視には使わない。名称・アイコン・作者が運用・契約している資源の扱いは本家の fork-policy.md に従う
 
 ## 言語ポリシー
 
@@ -230,7 +231,7 @@ var child = new SomeHelper(AppLog.Create<SomeHelper>());
   ```
 
 - 例外は `Logger.LogError(ex, "メッセージ")` のように第1引数で渡す
-- **Error レベルは Sentry で開発者に送信される**。バグ検知や重要な問題の追跡が特に必要な場合を除き、Warning を使う
+- Sentry への送信は無効化してある。Error レベルは、バグ検知や重要な問題の追跡が特に必要な場合を除き、Warning を使う
 
 ## UI操作パターン
 

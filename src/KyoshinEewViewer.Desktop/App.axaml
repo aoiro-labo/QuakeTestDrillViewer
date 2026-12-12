@@ -4,7 +4,7 @@
 			 xmlns:sty="using:FluentAvalonia.Styling"
 			 xmlns:md="clr-namespace:LiveMarkdown.Avalonia;assembly=LiveMarkdown.Avalonia"
              x:Class="KyoshinEewViewer.Desktop.App"
-             Name="KEVi 訓練版">
+             Name="Quake Test Drill Viewer from KEVi">
 	<Application.Styles>
 		<StyleInclude Source="avares://KyoshinEewViewer.Core/Common.axaml" />
 		<core:KyoshinEewViewerWindowTheme />
@@ -54,9 +54,9 @@
 		<NativeMenu>
 			<NativeMenuItem Header="設定…" Gesture="Meta+OemComma" Click="OpenSettingsClicked" />
 			<NativeMenuItemSeparator />
-			<NativeMenuItem Header="KEVi 訓練版 を非表示" Gesture="Meta+H" Click="HideClicked" />
+			<NativeMenuItem Header="Quake Test Drill Viewer を非表示" Gesture="Meta+H" Click="HideClicked" />
 			<NativeMenuItemSeparator />
-			<NativeMenuItem Header="KEVi 訓練版 を終了" Gesture="Meta+Q" Click="QuitClicked" />
+			<NativeMenuItem Header="Quake Test Drill Viewer を終了" Gesture="Meta+Q" Click="QuitClicked" />
 		</NativeMenu>
 	</NativeMenu.Menu>
 </Application>

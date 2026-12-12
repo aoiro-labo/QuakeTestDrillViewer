@@ -27,7 +27,7 @@ public sealed record InterProcessMessageType<TRequest, TResponse>(
 public sealed class InterProcessException(string message, Exception? innerException = null) : Exception(message, innerException);
 
 /// <summary>
-/// 同じユーザーで動いている KEVi のインスタンス間で、要求と応答をやりとりする。
+/// 同じユーザーで動いている QTDV のインスタンス間で、要求と応答をやりとりする。
 /// <para>
 /// 各インスタンスは自分のプロセス ID の接続先で待ち受ける。1回の接続で、要求を1件受け取って応答を1件返す。
 /// データは「4バイトの長さ (リトルエンディアン) + UTF-8 の JSON」で送る。

@@ -476,6 +476,17 @@ public partial class KyoshinEewViewerConfiguration : ObservableObject, IWindowPl
 		public partial bool EnableJmaXmlFeed { get; set; } = true;
 		[ObservableProperty]
 		public partial bool EnableSseHistory { get; set; } = true;
+		// 表示時刻の同期。0: 自動（模擬接続のシナリオ時刻を優先し、無ければ手動設定、無ければ実時刻）
+		// 1: 手動設定 / 2: 実時刻
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(ShowManualTimeSetting))]
+		public partial int TimeSyncMode { get; set; }
+		[JsonIgnore]
+		public bool ShowManualTimeSetting => TimeSyncMode != 2;
+		[ObservableProperty]
+		public partial string ManualDisplayTime { get; set; } = "";
+		[ObservableProperty]
+		public partial double ManualTimeOffsetSeconds { get; set; }
 		// 経路ごとの接続先。既定は共通の接続先を使う
 		[ObservableProperty]
 		public partial MockEndpointConfig StationEndpoint { get; set; } = new();

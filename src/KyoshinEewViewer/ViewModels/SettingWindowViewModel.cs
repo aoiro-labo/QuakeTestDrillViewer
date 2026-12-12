@@ -90,6 +90,12 @@ public partial class SettingWindowViewModel : ViewModelBase
 	public bool IsDrillMode => true;
 	public async void ResetDrillDisplay() => await TelegramProvideService.ResetDrillDisplayAsync();
 
+	public void ApplyManualDisplayTime()
+	{
+		if (DateTime.TryParse(Config.Drill.ManualDisplayTime, out var manual))
+			Config.Drill.ManualTimeOffsetSeconds = (manual - DateTime.Now).TotalSeconds;
+	}
+
 	private ISettingPage _selectedSettingPage;
 	public ISettingPage SelectedSettingPage
 	{
@@ -192,7 +198,7 @@ public partial class SettingWindowViewModel : ViewModelBase
 		SettingPages = [
 			UpdatePage,
 			new BasicSettingPage<GeneralPage>("\xf53f", "外観･基本設定", []),
-			new BasicSettingPage<DrillPage>("\xf0c1", "模擬接続", []) { IsVisible = IsDrillMode },
+			new BasicSettingPage<DrillPage>("\xf0c1", "模擬接続", [dmdataPage]) { IsVisible = IsDrillMode },
 			new BasicSettingPage<FeaturePage>("\xf085", "機能設定", []),
 			new BasicSettingPage<NotifyPage>("\xf075", "通知", []),
 			new BasicSettingPage<MultiWindowPage>("\xf2d2", "マルチウィンドウ", []),
@@ -200,12 +206,7 @@ public partial class SettingWindowViewModel : ViewModelBase
 			new BasicSettingPage<WorkflowPage>("\xe289", "ワークフロー", []),
 			new BasicSettingPage<VoicevoxPage>("\xf075", "VOICEVOX", []),
 			..SeriesController.EnabledSeries.SelectMany(s => s.SettingPages),
-			new BasicSettingPage("\xf48b", "配信サービス", [
-				dmdataPage,
-				axisPage,
-			]),
 			new BasicSettingPage<MapPage>("\xf5a0", "地図", []),
-			feedbackPage,
 			new BasicSettingPage<AboutPage>("\xf129", "このアプリについて", []),
 			new BasicSettingPage<LicencePage>("\xf2c2", "ライセンス", []),
 #if DEBUG || INTEGRATION_TEST
@@ -242,7 +243,7 @@ public partial class SettingWindowViewModel : ViewModelBase
 #endif
 	}
 
-	public string Title { get; } = "設定 - KEVi 訓練版";
+	public string Title { get; } = "設定 - Quake Test Drill Viewer";
 
 	[ObservableProperty]
 	public partial bool IsDebug { get; set; }

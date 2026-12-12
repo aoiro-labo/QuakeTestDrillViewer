@@ -1,4 +1,5 @@
 using KyoshinEewViewer.Core;
+using KyoshinEewViewer.Services;
 using KyoshinEewViewer.Core.Models;
 using KyoshinEewViewer.Core.Models.KyoshinMonitorObservationPoint;
 using KyoshinEewViewer.Core.ShakeDetection;
@@ -701,6 +702,8 @@ public class KyoshinMonitorWatchService
 			var displayTime = root.TryGetProperty("time", out var timeEl)
 				&& DateTime.TryParse(timeEl.GetString(), out var scenarioTime)
 				? scenarioTime : time;
+			if (displayTime != time)
+				TimerService.ReportScenarioTime(displayTime);
 			var src = root.GetProperty("points").EnumerateArray()
 				.Select(e => (Lat: e[0].GetDouble(), Lon: e[1].GetDouble(), V: e[2].GetDouble()))
 				.ToArray();
@@ -745,7 +748,7 @@ public class KyoshinMonitorWatchService
 		catch (Exception ex)
 		{
 			Logger.LogDebug(ex, "模擬観測点ストリーム取得失敗");
-			UpdateWarningMessage("模擬観測点ストリームに接続できません。");
+			UpdateWarningMessage("強震モニタに接続できません。");
 			RealtimeDataUpdated?.Invoke((time, ShakeDetectionEngine.Points!, []));
 		}
 	}
