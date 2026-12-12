@@ -692,7 +692,7 @@ public class KyoshinMonitorWatchService
 		LastElapsedDelayedTime = time;
 		try
 		{
-			var api = Config.Drill.MockBaseUrl;
+			var api = Config.Drill.StationBaseUrl;
 			var json = await TrainingHttp.GetStringAsync(api + "/stations.json");
 			using var doc = JsonDocument.Parse(json);
 			var root = doc.RootElement;

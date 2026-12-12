@@ -442,7 +442,7 @@ public class TelegramProvideService : IDisposable
 		KyoshinMonitorWatchService.RequestTrainingStationsReset();
 		try
 		{
-			var api = Config.Drill.MockBaseUrl;
+			var api = Config.Drill.StationBaseUrl;
 			using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(3) };
 			await http.PostAsync(api + "/stations/reset", null);
 		}

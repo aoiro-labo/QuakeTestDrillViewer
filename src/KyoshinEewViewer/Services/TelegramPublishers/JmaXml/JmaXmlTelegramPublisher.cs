@@ -19,7 +19,7 @@ public class JmaXmlTelegramPublisher : TelegramPublisher
 	// 訓練検証時はローカルの模擬フィードへ向け、気象庁へは接続しない
 	private KyoshinEewViewer.Core.Models.KyoshinEewViewerConfiguration? Config { get; set; }
 	private string FeedBaseUrl => Environment.GetEnvironmentVariable("KEVI_DRILL") == "1" && Config != null
-		? Config.Drill.MockBaseUrl + "/jmaxml/feed/"
+		? Config.Drill.JmaXmlBaseUrl + "/jmaxml/feed/"
 		: Environment.GetEnvironmentVariable("KEVI_JMA_FEED_BASE_URL") ?? "https://www.data.jma.go.jp/developer/xml/feed/";
 	// 定期取得が連続してこの回数失敗したら、受信できていない状態にする
 	private const int MaxPollFailCount = 3;

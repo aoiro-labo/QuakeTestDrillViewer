@@ -397,7 +397,7 @@ public class DmdataRedundantTelegramPublisher : TelegramPublisher, IDisposable
 		// 訓練検証時はローカルの模擬DM-D.S.S（セルフホスト）へ接続する
 		if (Environment.GetEnvironmentVariable("KEVI_DRILL") == "1")
 		{
-			var api = Config.Drill.MockBaseUrl;
+			var api = Config.Drill.DmdataBaseUrl;
 			Config.Dmdata.ApiBaseUrl = api + "/dmdata";
 			Config.Dmdata.DataApiBaseUrl = api + "/dmdata";
 			Config.Dmdata.ReceiveTraining = true;
@@ -409,7 +409,10 @@ public class DmdataRedundantTelegramPublisher : TelegramPublisher, IDisposable
 			_configSubscription = Observable.CombineLatest(
 					Config.Drill.ObservePropertyChanged(x => x.MockHost).AsUnitObservable(),
 					Config.Drill.ObservePropertyChanged(x => x.MockPort).AsUnitObservable(),
-					Config.Drill.ObservePropertyChanged(x => x.EnableDmdata).AsUnitObservable())
+					Config.Drill.ObservePropertyChanged(x => x.EnableDmdata).AsUnitObservable(),
+					Config.Drill.DmdataEndpoint.ObservePropertyChanged(x => x.Mode).AsUnitObservable(),
+					Config.Drill.DmdataEndpoint.ObservePropertyChanged(x => x.Host).AsUnitObservable(),
+					Config.Drill.DmdataEndpoint.ObservePropertyChanged(x => x.Port).AsUnitObservable())
 				.Skip(1)
 				.Throttle(TimeSpan.FromSeconds(1))
 				.SubscribeLoggingErrors(async _ =>
@@ -419,7 +422,7 @@ public class DmdataRedundantTelegramPublisher : TelegramPublisher, IDisposable
 						await FailAsync();
 						return;
 					}
-					var api2 = Config.Drill.MockBaseUrl;
+					var api2 = Config.Drill.DmdataBaseUrl;
 					Config.Dmdata.ApiBaseUrl = api2 + "/dmdata";
 					Config.Dmdata.DataApiBaseUrl = api2 + "/dmdata";
 					ApiClient = BuildApiClient(Credential);

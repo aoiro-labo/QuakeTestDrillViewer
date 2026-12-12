@@ -476,21 +476,48 @@ public partial class KyoshinEewViewerConfiguration : ObservableObject, IWindowPl
 		public partial bool EnableJmaXmlFeed { get; set; } = true;
 		[ObservableProperty]
 		public partial bool EnableSseHistory { get; set; } = true;
+		// 経路ごとの接続先。既定は共通の接続先を使う
+		[ObservableProperty]
+		public partial MockEndpointConfig StationEndpoint { get; set; } = new();
+		[ObservableProperty]
+		public partial MockEndpointConfig DmdataEndpoint { get; set; } = new();
+		[ObservableProperty]
+		public partial MockEndpointConfig JmaXmlEndpoint { get; set; } = new();
+		[ObservableProperty]
+		public partial MockEndpointConfig SseHistoryEndpoint { get; set; } = new();
+
+		[JsonIgnore]
+		public string MockBaseUrl => BuildBaseUrl(MockHost, MockPort);
+		[JsonIgnore]
+		public string StationBaseUrl => ResolveBaseUrl(StationEndpoint);
+		[JsonIgnore]
+		public string DmdataBaseUrl => ResolveBaseUrl(DmdataEndpoint);
+		[JsonIgnore]
+		public string JmaXmlBaseUrl => ResolveBaseUrl(JmaXmlEndpoint);
+		[JsonIgnore]
+		public string SseHistoryBaseUrl => ResolveBaseUrl(SseHistoryEndpoint);
+
+		private string ResolveBaseUrl(MockEndpointConfig? endpoint) => endpoint?.Mode switch
+		{
+			// ポートだけ変える
+			1 => BuildBaseUrl(MockHost, endpoint.Port),
+			// ホストもポートも変える
+			2 => BuildBaseUrl(endpoint.Host, endpoint.Port),
+			_ => MockBaseUrl,
+		};
+
 		// 訓練モードでは実サービスへ誤接続しないよう、模擬接続先は
 		// ループバック/プライベートアドレスのみ許可し、それ以外は既定へ戻す
-		public string MockBaseUrl
+		private static string BuildBaseUrl(string? hostValue, int portValue)
 		{
-			get
-			{
-				var host = MockHost?.Trim();
-				var port = MockPort is >= 1 and <= 65535 ? MockPort : 8765;
-				if (string.Equals(host, "localhost", StringComparison.OrdinalIgnoreCase))
-					return $"http://localhost:{port}";
-				if (IPAddress.TryParse(host, out var ip) && IsPrivateOrLoopback(ip))
-					return ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6
-						? $"http://[{ip}]:{port}" : $"http://{ip}:{port}";
-				return $"http://127.0.0.1:{port}";
-			}
+			var host = hostValue?.Trim();
+			var port = portValue is >= 1 and <= 65535 ? portValue : 8765;
+			if (string.Equals(host, "localhost", StringComparison.OrdinalIgnoreCase))
+				return $"http://localhost:{port}";
+			if (IPAddress.TryParse(host, out var ip) && IsPrivateOrLoopback(ip))
+				return ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6
+					? $"http://[{ip}]:{port}" : $"http://{ip}:{port}";
+			return $"http://127.0.0.1:{port}";
 		}
 		private static bool IsPrivateOrLoopback(IPAddress ip)
 		{
@@ -498,6 +525,22 @@ public partial class KyoshinEewViewerConfiguration : ObservableObject, IWindowPl
 			var b = ip.GetAddressBytes();
 			return b.Length == 4 && (b[0] == 10 || (b[0] == 172 && b[1] >= 16 && b[1] <= 31) || (b[0] == 192 && b[1] == 168) || (b[0] == 169 && b[1] == 254));
 		}
+	}
+	public partial class MockEndpointConfig : ObservableObject
+	{
+		// 0: 共通を使う / 1: ポートだけ変える / 2: ホストもポートも変える
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(UseCustomHost))]
+		[NotifyPropertyChangedFor(nameof(UseCustomPort))]
+		public partial int Mode { get; set; }
+		[JsonIgnore]
+		public bool UseCustomHost => Mode == 2;
+		[JsonIgnore]
+		public bool UseCustomPort => Mode >= 1;
+		[ObservableProperty]
+		public partial string Host { get; set; } = "127.0.0.1";
+		[ObservableProperty]
+		public partial int Port { get; set; } = 8765;
 	}
 
 	[ObservableProperty]

@@ -21,7 +21,7 @@ public class DrillTelegramPublisher(ILogger<DrillTelegramPublisher> logger, Kyos
 	private CancellationTokenSource? Cts { get; set; }
 	private bool Enabled =>
 		Environment.GetEnvironmentVariable("KEVI_DRILL") == "1" && config.Drill.EnableSseHistory;
-	private string BaseUrl => config.Drill.MockBaseUrl;
+	private string BaseUrl => config.Drill.SseHistoryBaseUrl;
 
 	public override Task InitializeAsync() => Task.CompletedTask;
 
