@@ -6,6 +6,8 @@ using System.Net.Http;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Linq;
+using System.Text.Json;
 
 namespace KyoshinEewViewer.Services.TelegramPublishers.Yuresou;
 
@@ -41,7 +43,55 @@ public class YuresouTelegramPublisher(ILogger<YuresouTelegramPublisher> logger) 
 			return;
 		Cts = new CancellationTokenSource();
 		_ = Task.Run(() => SubscribeAsync(Cts.Token));
+		_ = Task.Run(() => FetchHistoryAsync(categories, Cts.Token));
 	}
+
+	// 履歴を返さないと受信側が「読み込み中/取得中」のままになるため、
+	// 再生到達済み電文をカテゴリ別に履歴として渡す（無ければ空配列）
+	private async Task FetchHistoryAsync(InformationCategory[] categories, CancellationToken token)
+	{
+		for (var attempt = 0; attempt < 12 && !token.IsCancellationRequested; attempt++)
+		{
+			try
+			{
+				using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
+				var json = await client.GetStringAsync($"{BaseUrl}/history.json", token);
+				using var doc = JsonDocument.Parse(json);
+				var byCategory = categories.ToDictionary(c => c, _ => new List<Telegram>());
+				foreach (var el in doc.RootElement.EnumerateArray())
+				{
+					var xml = el.GetProperty("xml").GetString() ?? "";
+					if (!xml.Contains("<Status>訓練</Status>"))
+						continue;
+					var category = Categorize(xml);
+					if (!byCategory.TryGetValue(category, out var list))
+						continue;
+					var m = System.Text.RegularExpressions.Regex.Match(xml, "<Title>([^<]+)</Title>");
+					var title = m.Success ? m.Groups[1].Value : "訓練電文（Yuresou）";
+					list.Add(new YuresouTelegram($"yuresou-history-{list.Count}-{title}", title, xml));
+				}
+				foreach (var (category, list) in byCategory)
+					OnHistoryTelegramArrived("揺想 Yuresou（疑似電文）", category, list.ToArray());
+				return;
+			}
+			catch (OperationCanceledException) { return; }
+			catch (Exception ex)
+			{
+				Logger.LogWarning(ex, "Yuresou訓練報API履歴取得失敗。5秒後に再試行します");
+				try { await Task.Delay(5000, token); }
+				catch (OperationCanceledException) { return; }
+			}
+		}
+		// 取得できなくても空履歴で初期化を完了させる
+		foreach (var category in categories)
+			OnHistoryTelegramArrived("揺想 Yuresou（疑似電文）", category, []);
+	}
+
+	private static InformationCategory Categorize(string xml) =>
+		xml.Contains("VXSE43") || xml.Contains("緊急地震速報（警報）") ? InformationCategory.EewWarning :
+		xml.Contains("VXSE45") || xml.Contains("緊急地震速報（地震動予報）") ? InformationCategory.EewForecast :
+		xml.Contains("VTSE41") || xml.Contains("VTSE51") || xml.Contains("津波警報") ? InformationCategory.Tsunami :
+		InformationCategory.Earthquake;
 
 	public override void Stop(InformationCategory[] categories)
 	{
@@ -96,11 +146,7 @@ public class YuresouTelegramPublisher(ILogger<YuresouTelegramPublisher> logger) 
 			Logger.LogWarning("訓練以外の電文を破棄しました");
 			return;
 		}
-		var category =
-			xml.Contains("VXSE43") || xml.Contains("緊急地震速報（警報）") ? InformationCategory.EewWarning :
-			xml.Contains("VXSE45") || xml.Contains("緊急地震速報（予報）") ? InformationCategory.EewForecast :
-			xml.Contains("VTSE41") || xml.Contains("津波警報") ? InformationCategory.Tsunami :
-			InformationCategory.Earthquake;
+		var category = Categorize(xml);
 		var key = $"yuresou-{DateTime.Now:yyyyMMddHHmmssfff}";
 		// Telegram.Title は Control/Title と一致させる（受信側の種別判定に使われる）
 		var m = System.Text.RegularExpressions.Regex.Match(xml, "<Title>([^<]+)</Title>");
