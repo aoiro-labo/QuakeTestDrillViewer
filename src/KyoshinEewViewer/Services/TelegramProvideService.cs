@@ -3,6 +3,7 @@ using KyoshinEewViewer.Services.TelegramPublishers;
 using KyoshinEewViewer.Services.TelegramPublishers.Dmdata;
 using KyoshinEewViewer.Services.TelegramPublishers.JmaXml;
 using KyoshinEewViewer.Services.TelegramPublishers.Yuresou;
+using KyoshinEewViewer.Series.KyoshinMonitor.Services;
 
 using System;
 using System.Collections.Concurrent;
@@ -435,6 +436,15 @@ public class TelegramProvideService : IDisposable
 		var categories = Subscribers.Where(s => s.Value.Count != 0).Select(s => s.Key).ToArray();
 		foreach (var publisher in Publishers.OfType<YuresouTelegramPublisher>())
 			publisher.RefreshHistory(categories);
+		// 強震モニタ観測点シミュレーションも平常状態へ戻す
+		KyoshinMonitorWatchService.RequestTrainingStationsReset();
+		try
+		{
+			var api = Environment.GetEnvironmentVariable("YURESOU_TRAINING_API") ?? "http://127.0.0.1:8765";
+			using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(3) };
+			await http.PostAsync(api + "/stations/reset", null);
+		}
+		catch (Exception ex) { Logger.LogWarning(ex, "観測点リセット通知に失敗しました。"); }
 		Logger.LogInformation("訓練表示を強制リセットしました");
 	}
 

@@ -146,6 +146,15 @@ public class KyoshinMonitorWatchService
 		Config = config;
 		ObservationPointsUpdateService = observationPointsUpdateService;
 		ShakeDetectionEngine = new ShakeDetectionEngine(AppLog.Create<ShakeDetectionEngine>());
+		TrainingStationsResetRequested += () =>
+		{
+			if (ShakeDetectionEngine.Points is not { } pts) return;
+			foreach (var point in pts)
+				point.Update(null, null);
+			// 揺れ検知イベント・履歴も消す
+			ShakeDetectionEngine.ResetHistories();
+			RealtimeDataUpdated?.Invoke((LastElapsedDelayedTime, pts, []));
+		};
 	}
 
 	public async Task Initalize()
@@ -644,6 +653,9 @@ public class KyoshinMonitorWatchService
 			=> new(false, null, exception == null ? reason : $"{reason} ({exception.Message})");
 	}
 
+	public static event Action? TrainingStationsResetRequested;
+	public static void RequestTrainingStationsReset() => TrainingStationsResetRequested?.Invoke();
+
 	private static readonly HttpClient TrainingHttp = new() { Timeout = TimeSpan.FromSeconds(3) };
 	private DateTime _trainingLastFetch = DateTime.MinValue;
 
@@ -722,8 +734,11 @@ public class KyoshinMonitorWatchService
 				else
 					point.Update(null, null);
 			}
+			// 揺れ検知（都道府県・地域名表示）も観測点値から駆動する
+			ShakeDetectionEngine.ProcessPoints(displayTime);
+			var confirmedEvents = ShakeDetectionEngine.KyoshinEvents.Where(e => e.IsConfirmed).ToArray();
 			UpdateWarningMessage("");
-			RealtimeDataUpdated?.Invoke((displayTime, ShakeDetectionEngine.Points!, []));
+			RealtimeDataUpdated?.Invoke((displayTime, ShakeDetectionEngine.Points!, confirmedEvents));
 		}
 		catch (Exception ex)
 		{

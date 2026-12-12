@@ -91,6 +91,11 @@ public class ShakeDetectionEngine(ILogger<ShakeDetectionEngine>? logger = null, 
 	}
 
 	/// <summary>
+	/// 画像以外（訓練用観測点ストリーム等）で更新済みの観測点値から揺れを検出する
+	/// </summary>
+	public void ProcessPoints(DateTime time) => ProcessEvents(time);
+
+	/// <summary>
 	/// イベント検出処理
 	/// </summary>
 	private void ProcessEvents(DateTime time)
