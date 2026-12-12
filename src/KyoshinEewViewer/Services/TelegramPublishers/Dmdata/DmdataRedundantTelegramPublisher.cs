@@ -408,16 +408,23 @@ public class DmdataRedundantTelegramPublisher : TelegramPublisher, IDisposable
 			DataProcessor.SetApiClient(ApiClient);
 			_configSubscription = Observable.CombineLatest(
 					Config.Drill.ObservePropertyChanged(x => x.MockHost).AsUnitObservable(),
-					Config.Drill.ObservePropertyChanged(x => x.MockPort).AsUnitObservable())
+					Config.Drill.ObservePropertyChanged(x => x.MockPort).AsUnitObservable(),
+					Config.Drill.ObservePropertyChanged(x => x.EnableDmdata).AsUnitObservable())
 				.Skip(1)
 				.Throttle(TimeSpan.FromSeconds(1))
 				.SubscribeLoggingErrors(async _ =>
 				{
+					if (!Config.Drill.EnableDmdata)
+					{
+						await FailAsync();
+						return;
+					}
 					var api2 = Config.Drill.MockBaseUrl;
 					Config.Dmdata.ApiBaseUrl = api2 + "/dmdata";
 					Config.Dmdata.DataApiBaseUrl = api2 + "/dmdata";
 					ApiClient = BuildApiClient(Credential);
 					DataProcessor.SetApiClient(ApiClient);
+					OnInformationCategoryUpdated();
 					await StartInternalAsync();
 				});
 			return Task.CompletedTask;
@@ -501,6 +508,8 @@ public class DmdataRedundantTelegramPublisher : TelegramPublisher, IDisposable
 
 	public async override Task<InformationCategory[]> GetSupportedCategoriesAsync()
 	{
+		if (Environment.GetEnvironmentVariable("KEVI_DRILL") == "1" && !Config.Drill.EnableDmdata)
+			return [];
 		if (Credential == null)
 			return [];
 		if (ApiClient == null)

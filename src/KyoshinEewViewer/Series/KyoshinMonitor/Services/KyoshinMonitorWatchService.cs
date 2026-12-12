@@ -198,7 +198,8 @@ public class KyoshinMonitorWatchService
 		// 訓練検証: 実強震モニタへ接続せず、ローカル模擬ストリームで観測点を駆動する
 		if (Environment.GetEnvironmentVariable("KEVI_DRILL") == "1")
 		{
-			await TimerElapsedTraining(time);
+			if (Config.Drill.EnableStationStream)
+				await TimerElapsedTraining(time);
 			return;
 		}
 

@@ -153,6 +153,8 @@ public partial class AxisInformationProvider : ObservableObject
 	private bool IsConnecting { get; set; }
 	private async void Connect()
 	{
+		if (Environment.GetEnvironmentVariable("KEVI_DRILL") == "1")
+			return;
 		if (IsConnecting || WebSocketConnection.IsConnected)
 			return;
 		try

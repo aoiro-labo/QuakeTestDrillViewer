@@ -40,8 +40,11 @@
                 CornerRadius="4" Margin="10,3,10,0">
                 <Grid ColumnDefinitions="45,*,auto" VerticalAlignment="Center">
                     <ui:FAFontIcon Glyph="&#xf0c1;" FontFamily="{StaticResource IconFont}" FontSize="20" HorizontalAlignment="Left" />
-                    <TextBlock Grid.Column="1" Text="{Binding DmdataStatusString}" />
-                    <Panel Grid.Column="2">
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="{Binding DmdataStatusString}" />
+                        <TextBlock Text="訓練モードではアカウント連携は使えません。模擬接続の設定は模擬接続カテゴリにあります" FontSize="12" Foreground="{DynamicResource SubForegroundColor}" IsVisible="{Binding IsDrillMode}" />
+                    </StackPanel>
+                    <Panel Grid.Column="2" IsEnabled="{Binding !IsDrillMode}">
                         <Button Classes="accent" Content="アカウント連携する" Command="{Binding AuthorizeDmdata}" HorizontalAlignment="Center">
                             <Button.IsVisible>
                                 <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -110,23 +113,6 @@
                 </ui:FASettingsExpander.Footer>
             </ui:FASettingsExpander>
             
-            <TextBlock Text="模擬接続（訓練用）" FontWeight="Bold" Margin="10,20,10,5" IsVisible="{Binding IsDrillMode}" />
-            <ui:FASettingsExpander Header="模擬接続先ホスト" Description="訓練モードでは実DM-D.S.Sへ接続せず、この模擬接続先へ接続します。ループバック／プライベートアドレスのみ有効です" IsVisible="{Binding IsDrillMode}">
-                <ui:FASettingsExpander.IconSource>
-                    <ui:FAFontIconSource Glyph="&#xf0c1;" FontFamily="{StaticResource IconFont}" />
-                </ui:FASettingsExpander.IconSource>
-                <ui:FASettingsExpander.Footer>
-                    <TextBox Text="{Binding Config.Drill.MockHost}" Width="180" VerticalAlignment="Stretch" />
-                </ui:FASettingsExpander.Footer>
-            </ui:FASettingsExpander>
-            <ui:FASettingsExpander Header="模擬接続先ポート" Description="模擬接続先のポート番号です。反映には再接続が必要です" IsVisible="{Binding IsDrillMode}">
-                <ui:FASettingsExpander.IconSource>
-                    <ui:FAFontIconSource Glyph="&#xf1e6;" FontFamily="{StaticResource IconFont}" />
-                </ui:FASettingsExpander.IconSource>
-                <ui:FASettingsExpander.Footer>
-                    <NumericUpDown Value="{Binding Config.Drill.MockPort}" Minimum="1" Maximum="65535" Width="180" VerticalAlignment="Stretch" />
-                </ui:FASettingsExpander.Footer>
-            </ui:FASettingsExpander>
             <TextBlock Text="統計情報" FontWeight="Bold" Margin="10,20,10,5" IsVisible="{Binding Config.Dmdata.RefreshToken, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <Expander Margin="10,3,10,0" IsExpanded="True" MinHeight="72" IsVisible="{Binding Config.Dmdata.RefreshToken, Converter={x:Static ObjectConverters.IsNotNull}}">
                 <Expander.Header>

@@ -170,6 +170,8 @@ public class JmaXmlTelegramPublisher : TelegramPublisher
 	private (DateTimeOffset time, InformationCategory[] result)? SupportedCategoryCache { get; set; } = null;
 	public async override Task<InformationCategory[]> GetSupportedCategoriesAsync()
 	{
+		if (Environment.GetEnvironmentVariable("KEVI_DRILL") == "1" && Config?.Drill.EnableJmaXmlFeed == false)
+			return [];
 		// キャッシュの有効期限は10秒間
 		if (SupportedCategoryCache is (DateTimeOffset, not null) cache && cache.time > TimeProvider.GetUtcNow().AddSeconds(-10))
 			return cache.result;
@@ -318,6 +320,8 @@ public class JmaXmlTelegramPublisher : TelegramPublisher
 	/// </summary>
 	private async Task FetchFeedAsync(JmaXmlType type, FeedContext context, bool useLongFeed, bool supressNotification)
 	{
+		if (Environment.GetEnvironmentVariable("KEVI_DRILL") == "1" && Config?.Drill.EnableJmaXmlFeed == false)
+			return;
 		using var request = new HttpRequestMessage(HttpMethod.Get, useLongFeed ? Feeds[type].LongFeed : Feeds[type].ShortFeed);
 
 		DateTimeOffset? lastModified;

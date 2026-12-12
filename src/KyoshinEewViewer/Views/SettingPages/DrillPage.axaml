@@ -1,0 +1,84 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:KyoshinEewViewer.ViewModels"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="900"
+             x:DataType="vm:SettingWindowViewModel"
+             x:Class="KyoshinEewViewer.Views.SettingPages.DrillPage">
+    <UserControl.Styles>
+        <Style Selector="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="ui|FASettingsExpander">
+            <Setter Property="Margin" Value="10,3,10,0" />
+        </Style>
+    </UserControl.Styles>
+    <ScrollViewer>
+        <StackPanel Margin="0,0,0,10">
+            <TextBlock Text="接続先" FontWeight="Bold" Margin="10,20,10,5" />
+            <ui:FASettingsExpander Header="接続先ホスト" Description="模擬接続先のホストです。ループバックまたはプライベートアドレスだけ使えます">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf0c1;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <TextBox Text="{Binding Config.Drill.MockHost}" Width="180" VerticalAlignment="Stretch" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+            <ui:FASettingsExpander Header="接続先ポート" Description="模擬接続先のポート番号です">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf1e6;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <NumericUpDown Value="{Binding Config.Drill.MockPort}" Minimum="1" Maximum="65535" Width="180" VerticalAlignment="Stretch" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+
+            <TextBlock Text="受信する模擬データ" FontWeight="Bold" Margin="10,20,10,5" />
+            <ui:FASettingsExpander Header="強震モニタ観測点" Description="模擬接続先から観測点のリアルタイム震度を受け取ります">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf108;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <ToggleSwitch IsChecked="{Binding Config.Drill.EnableStationStream}" OnContent="有効" OffContent="無効" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+            <ui:FASettingsExpander Header="DM-D.S.S" Description="模擬接続先からDM-D.S.S形式の電文を受け取ります">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf1e6;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <ToggleSwitch IsChecked="{Binding Config.Drill.EnableDmdata}" OnContent="有効" OffContent="無効" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+            <ui:FASettingsExpander Header="防災情報XML" Description="模擬接続先から防災情報XMLフィードを受け取ります">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf15c;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <ToggleSwitch IsChecked="{Binding Config.Drill.EnableJmaXmlFeed}" OnContent="有効" OffContent="無効" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+            <ui:FASettingsExpander Header="電文の更新・履歴" Description="模擬接続先から電文の更新と履歴を受け取ります">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf0e7;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <ToggleSwitch IsChecked="{Binding Config.Drill.EnableSseHistory}" OnContent="有効" OffContent="無効" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+
+            <TextBlock Text="表示" FontWeight="Bold" Margin="10,20,10,5" />
+            <ui:FASettingsExpander Header="表示内容の強制リセット" Description="地震・津波・EEWなどの表示と履歴を消去し、模擬接続先から履歴を取り直します">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf2f1;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <Button Content="強制リセット" Command="{Binding ResetDrillDisplay}" VerticalAlignment="Stretch" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

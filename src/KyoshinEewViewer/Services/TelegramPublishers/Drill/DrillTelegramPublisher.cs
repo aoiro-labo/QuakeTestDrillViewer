@@ -19,8 +19,8 @@ public class DrillTelegramPublisher(ILogger<DrillTelegramPublisher> logger, Kyos
 {
 	private ILogger Logger { get; } = logger;
 	private CancellationTokenSource? Cts { get; set; }
-	private static bool Enabled =>
-		Environment.GetEnvironmentVariable("KEVI_DRILL") == "1";
+	private bool Enabled =>
+		Environment.GetEnvironmentVariable("KEVI_DRILL") == "1" && config.Drill.EnableSseHistory;
 	private string BaseUrl => config.Drill.MockBaseUrl;
 
 	public override Task InitializeAsync() => Task.CompletedTask;
@@ -153,6 +153,8 @@ public class DrillTelegramPublisher(ILogger<DrillTelegramPublisher> logger, Kyos
 
 	private void Dispatch(string xml)
 	{
+		if (!Enabled)
+			return;
 		// 訓練電文以外は受け付けない（実運用との混同防止）
 		if (!xml.Contains("<Status>訓練</Status>"))
 		{

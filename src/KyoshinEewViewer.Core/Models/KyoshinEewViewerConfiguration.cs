@@ -468,6 +468,14 @@ public partial class KyoshinEewViewerConfiguration : ObservableObject, IWindowPl
 		public partial string MockHost { get; set; } = "127.0.0.1";
 		[ObservableProperty]
 		public partial int MockPort { get; set; } = 8765;
+		[ObservableProperty]
+		public partial bool EnableStationStream { get; set; } = true;
+		[ObservableProperty]
+		public partial bool EnableDmdata { get; set; } = true;
+		[ObservableProperty]
+		public partial bool EnableJmaXmlFeed { get; set; } = true;
+		[ObservableProperty]
+		public partial bool EnableSseHistory { get; set; } = true;
 		// 訓練モードでは実サービスへ誤接続しないよう、模擬接続先は
 		// ループバック/プライベートアドレスのみ許可し、それ以外は既定へ戻す
 		public string MockBaseUrl

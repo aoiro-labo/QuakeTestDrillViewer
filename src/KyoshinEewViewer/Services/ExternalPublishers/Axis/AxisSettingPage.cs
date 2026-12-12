@@ -1,12 +1,14 @@
 using Avalonia.Controls;
 using KyoshinEewViewer.Core.Models;
 using KyoshinEewViewer.Series;
+using System;
 
 namespace KyoshinEewViewer.Services.ExternalPublishers.Axis;
 
 public class AxisSettingPage : ISettingPage
 {
 	public bool IsVisible => true;
+	public bool IsDrillMode => Environment.GetEnvironmentVariable("KEVI_DRILL") == "1";
 
 	public string? Icon => null;
 
