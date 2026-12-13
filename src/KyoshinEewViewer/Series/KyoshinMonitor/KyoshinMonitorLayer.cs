@@ -281,6 +281,10 @@ public class KyoshinMonitorLayer(KyoshinEewViewerConfiguration config, KyoshinMo
 				{
 					var point = points[i];
 
+					// 現在の受信モードの対象外点（訓練用長周期モニタの間引き）は描画しない
+					if (point.IsHiddenInCurrentMode)
+						continue;
+
 					// 設定以下の震度であれば描画しない
 					if (point.LatestIntensity != null && point.LatestIntensity < Config.RawIntensityObject.MinShownIntensity)
 						continue;

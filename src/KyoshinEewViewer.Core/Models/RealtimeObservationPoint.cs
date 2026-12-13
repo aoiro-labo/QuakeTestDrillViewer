@@ -109,6 +109,11 @@ public class RealtimeObservationPoint
 	public bool IsTmpDisabled { get; set; }
 
 	/// <summary>
+	/// 現在の受信モードでは表示対象外の観測点か（訓練用長周期モニタの対象点間引き用）
+	/// </summary>
+	public bool IsHiddenInCurrentMode { get; set; }
+
+	/// <summary>
 	/// 紐づいた強震イベント
 	/// </summary>
 	public KyoshinEvent? Event { get; set; }

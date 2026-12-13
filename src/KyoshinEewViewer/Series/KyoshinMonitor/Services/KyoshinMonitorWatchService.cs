@@ -683,6 +683,29 @@ public class KyoshinMonitorWatchService
 	private static double LpgmToIntensity(double lg)
 		=> lg <= 0.05 ? -2.0 : 1.5 + lg;
 
+	// 長周期地震動モニタの対象点。実長周期階級観測点は約300点規模のため、
+	// 強震モニタ用マスター（K-NET/KiK-net約1600点）を0.45度格子で間引いて約310点にする。
+	// 格子ごとに観測点コード順で先頭の1点を残す決定的な選択。
+	private System.Collections.Generic.HashSet<RealtimeObservationPoint>? _lpgmPoints;
+	private (bool, int, int)? _lastTrainingCountKey;
+
+	private System.Collections.Generic.HashSet<RealtimeObservationPoint> LpgmPoints()
+	{
+		if (_lpgmPoints is not null)
+			return _lpgmPoints;
+		var cells = new System.Collections.Generic.HashSet<(int, int)>();
+		_lpgmPoints = [];
+		foreach (var point in ShakeDetectionEngine.Points!.OrderBy(p => p.Code, StringComparer.Ordinal))
+		{
+			var key = ((int)Math.Floor(point.Location.Latitude / 0.45),
+				(int)Math.Floor(point.Location.Longitude / 0.45));
+			if (cells.Add(key))
+				_lpgmPoints.Add(point);
+		}
+		Logger.LogInformation("長周期モニタ対象点: {Count}点 / 全{Total}点", _lpgmPoints.Count, ShakeDetectionEngine.Points!.Length);
+		return _lpgmPoints;
+	}
+
 	private async Task TimerElapsedTraining(DateTime time)
 	{
 		if ((DateTime.Now - _trainingLastFetch).TotalMilliseconds < 900)
@@ -722,8 +745,16 @@ public class KyoshinMonitorWatchService
 					grid[key] = list = [];
 				list.Add(i);
 			}
+			var lpgmPoints = lpgmMode ? LpgmPoints() : null;
 			foreach (var point in ShakeDetectionEngine.Points!)
 			{
+				// 長周期モニタでは対象点以外を表示・検知の対象から外す
+				point.IsHiddenInCurrentMode = lpgmPoints is not null && !lpgmPoints.Contains(point);
+				if (point.IsHiddenInCurrentMode)
+				{
+					point.Update(null, null);
+					continue;
+				}
 				var lat = point.Location.Latitude;
 				var lon = point.Location.Longitude;
 				var best = double.MaxValue;
@@ -744,6 +775,16 @@ public class KyoshinMonitorWatchService
 					point.Update(TrainingIntensityColor(v), v);
 				else
 					point.Update(null, null);
+			}
+			// 対象点数の変化時だけログに残す（強震約1600点／長周期約310点の確認用）
+			var valuedCount = ShakeDetectionEngine.Points!.Count(p => p.LatestIntensity is not null);
+			var hiddenCount = ShakeDetectionEngine.Points!.Count(p => p.IsHiddenInCurrentMode);
+			var countKey = (lpgmMode, valuedCount, hiddenCount);
+			if (_lastTrainingCountKey != countKey)
+			{
+				_lastTrainingCountKey = countKey;
+				Logger.LogInformation("訓練用観測点ストリーム: mode={Mode} 値あり={Valued}点 対象外={Hidden}点 全{Total}点",
+					lpgmMode ? "Lmoni" : "Kmoni", valuedCount, hiddenCount, ShakeDetectionEngine.Points!.Length);
 			}
 			// 揺れ検知（都道府県・地域名表示）も観測点値から駆動する
 			ShakeDetectionEngine.ProcessPoints(displayTime);
