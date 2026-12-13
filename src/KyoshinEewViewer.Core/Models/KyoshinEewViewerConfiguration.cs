@@ -6,6 +6,7 @@ using System.ComponentModel;
 using System.Net;
 using System.Text.Json.Serialization;
 using Location = KyoshinMonitorLib.Location;
+using KyoshinEewViewer.Core;
 
 namespace KyoshinEewViewer.Core.Models;
 
@@ -482,6 +483,17 @@ public partial class KyoshinEewViewerConfiguration : ObservableObject, IWindowPl
 		public partial bool EnableLpgmMonitor { get; set; } = true;
 		[ObservableProperty]
 		public partial bool EnableRadar { get; set; } = true;
+		// 災危通報（DCレポート）を模擬接続先のTCPから受け取る
+		[ObservableProperty]
+		public partial bool EnableDcReport { get; set; } = true;
+		[ObservableProperty]
+		public partial int DcReportPort { get; set; } = 8766;
+		// 電文内の訓練・試験表記を無視して通常の情報として表示する（既定は無効）
+		// 画面全体の「実際の情報ではありません」オーバーレイは消えない
+		[ObservableProperty]
+		public partial bool IgnoreTrainingNotation { get; set; }
+		partial void OnIgnoreTrainingNotationChanged(bool value)
+			=> DrillDisplaySettings.IgnoreTrainingNotation = value;
 		// 表示時刻の同期。0: 自動（模擬接続のシナリオ時刻を優先し、無ければ手動設定、無ければ実時刻）
 		// 1: 手動設定 / 2: 実時刻
 		[ObservableProperty]

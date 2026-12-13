@@ -1,3 +1,4 @@
+using KyoshinEewViewer.Core;
 using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using KyoshinEewViewer.Core.Models.Events;
@@ -20,7 +21,7 @@ public abstract partial class DCReportGroup : DisasterCrisisInformation
 	protected static DateTime ApplyTimezoneOffset(DateTimeOffset dateTimeOffset)
 		=> dateTimeOffset.UtcDateTime.AddHours(-TimezoneOffset);
 
-	public bool IsTestOrDrill => Classification == ReportClassification.TrainingOrTest;
+	public bool IsTestOrDrill => Classification == ReportClassification.TrainingOrTest && !DrillDisplaySettings.IgnoreTrainingNotation;
 
 	[ObservableProperty]
 	public partial ReportClassification Classification { get; set; }

@@ -291,6 +291,23 @@
             </ui:FASettingsExpander>
 
 
+            <ui:FASettingsExpander Header="災危通報" Description="模擬接続先のTCPから災危通報（DCレポート）を受け取ります">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf1e6;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <ToggleSwitch IsChecked="{Binding Config.Drill.EnableDcReport}" OnContent="有効" OffContent="無効" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+            <ui:FASettingsExpander Header="災危通報のポート" Description="模擬接続先のDCレポートTCPポート番号です（ホストは共通ホスト）">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf1e6;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <NumericUpDown Value="{Binding Config.Drill.DcReportPort}" Minimum="1" Maximum="65535" Width="180" VerticalAlignment="Stretch" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+
             <TextBlock Text="表示時刻" FontWeight="Bold" Margin="10,20,10,5" />
             <ui:FASettingsExpander Header="表示時刻の同期" Description="自動では模擬接続のシナリオ時刻を優先し、受け取れない場合は手動設定、無ければ実時刻を使います">
                 <ui:FASettingsExpander.IconSource>
@@ -317,6 +334,14 @@
             </ui:FASettingsExpander>
 
             <TextBlock Text="表示" FontWeight="Bold" Margin="10,20,10,5" />
+            <ui:FASettingsExpander Header="電文内の訓練表記を無視する" Description="有効にすると訓練・試験の表記を通常の情報として表示します。画面全体の「実際の情報ではありません」は消えません">
+                <ui:FASettingsExpander.IconSource>
+                    <ui:FAFontIconSource Glyph="&#xf06e;" FontFamily="{StaticResource IconFont}" />
+                </ui:FASettingsExpander.IconSource>
+                <ui:FASettingsExpander.Footer>
+                    <ToggleSwitch IsChecked="{Binding Config.Drill.IgnoreTrainingNotation}" OnContent="有効" OffContent="無効" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
             <ui:FASettingsExpander Header="表示内容の強制リセット" Description="地震・津波・EEWなどの表示と履歴を消去し、模擬接続先から履歴を取り直します">
                 <ui:FASettingsExpander.IconSource>
                     <ui:FAFontIconSource Glyph="&#xf2f1;" FontFamily="{StaticResource IconFont}" />

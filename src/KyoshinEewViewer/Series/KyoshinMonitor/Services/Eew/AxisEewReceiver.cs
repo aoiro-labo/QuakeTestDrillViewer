@@ -1,3 +1,4 @@
+using KyoshinEewViewer.Core;
 using KyoshinEewViewer.Series.KyoshinMonitor.Models;
 using EewModel = KyoshinEewViewer.Series.KyoshinMonitor.Models.Eew;
 using EewHypocenterModel = KyoshinEewViewer.Series.KyoshinMonitor.Models.EewHypocenter;
@@ -123,6 +124,7 @@ internal class AxisEewReceiver
 				: null,
 			WarningAreas = isWarningTelegram ? CreateWarningAreas(message) : null,
 			IsWarning = isWarning,
+			IsTraining = flag.IsTraining && !DrillDisplaySettings.IgnoreTrainingNotation,
 		};
 	}
 

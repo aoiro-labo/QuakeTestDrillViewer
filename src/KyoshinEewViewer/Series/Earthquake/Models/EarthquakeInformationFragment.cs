@@ -88,8 +88,8 @@ public abstract partial class EarthquakeInformationFragment : ObservableObject
 						ArrivedTime = report.Head.ReportDateTime.DateTime,
 						BasedTelegram = telegram,
 						Title = report.Control.Title,
-						IsTest = report.Control.Status == "試験",
-						IsTraining = report.Control.Status == "訓練",
+						IsTest = report.Control.Status == "試験" && !DrillDisplaySettings.IgnoreTrainingNotation,
+						IsTraining = report.Control.Status == "訓練" && !DrillDisplaySettings.IgnoreTrainingNotation,
 
 						OccurrenceTime = earthquake.OriginTime.DateTime,
 						Place = earthquake.Hypocenter.Area.Name,
@@ -136,8 +136,8 @@ public abstract partial class EarthquakeInformationFragment : ObservableObject
 						ArrivedTime = report.Head.ReportDateTime.DateTime,
 						BasedTelegram = telegram,
 						Title = report.Control.Title,
-						IsTest = report.Control.Status == "試験",
-						IsTraining = report.Control.Status == "訓練",
+						IsTest = report.Control.Status == "試験" && !DrillDisplaySettings.IgnoreTrainingNotation,
+						IsTraining = report.Control.Status == "訓練" && !DrillDisplaySettings.IgnoreTrainingNotation,
 
 						Place = areaName
 							?? throw new EarthquakeInformationFragmentProcessException("Place がみつかりません"),
@@ -165,8 +165,8 @@ public abstract partial class EarthquakeInformationFragment : ObservableObject
 						ArrivedTime = report.Head.ReportDateTime.DateTime,
 						BasedTelegram = telegram,
 						Title = report.Control.Title,
-						IsTest = report.Control.Status == "試験",
-						IsTraining = report.Control.Status == "訓練",
+						IsTest = report.Control.Status == "試験" && !DrillDisplaySettings.IgnoreTrainingNotation,
+						IsTraining = report.Control.Status == "訓練" && !DrillDisplaySettings.IgnoreTrainingNotation,
 
 						OccurrenceTime = earthquake.OriginTime.DateTime,
 						Place = earthquake.Hypocenter.Area.Name,
@@ -200,8 +200,8 @@ public abstract partial class EarthquakeInformationFragment : ObservableObject
 						ArrivedTime = report.Head.ReportDateTime.DateTime,
 						BasedTelegram = telegram,
 						Title = report.Control.Title,
-						IsTest = report.Control.Status == "試験",
-						IsTraining = report.Control.Status == "訓練",
+						IsTest = report.Control.Status == "試験" && !DrillDisplaySettings.IgnoreTrainingNotation,
+						IsTraining = report.Control.Status == "訓練" && !DrillDisplaySettings.IgnoreTrainingNotation,
 
 						OccurrenceTime = earthquake.OriginTime.DateTime,
 						Place = earthquake.Hypocenter.Area.Name,
@@ -253,8 +253,8 @@ public abstract partial class EarthquakeInformationFragment : ObservableObject
 				ArrivedTime = report.Head.ReportDateTime.DateTime,
 				BasedTelegram = telegram,
 				Title = report.Control.Title,
-				IsTest = report.Control.Status == "試験",
-				IsTraining = report.Control.Status == "訓練",
+				IsTest = report.Control.Status == "試験" && !DrillDisplaySettings.IgnoreTrainingNotation,
+				IsTraining = report.Control.Status == "訓練" && !DrillDisplaySettings.IgnoreTrainingNotation,
 
 				OccurrenceTime = earthquake.OriginTime.DateTime,
 				Place = earthquake.Hypocenter.Area.Name,

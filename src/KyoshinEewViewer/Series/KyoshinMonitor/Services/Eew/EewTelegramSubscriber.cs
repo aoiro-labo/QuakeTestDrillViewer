@@ -66,7 +66,7 @@ public partial class EewTelegramSubscriber : ObservableObject
 					// 試験は扱わない
 					if (report.Control.Status is not ("通常" or "訓練"))
 						return;
-					var isTraining = report.Control.Status == "訓練";
+					var isTraining = report.Control.Status == "訓練" && !DrillDisplaySettings.IgnoreTrainingNotation;
 
 					// 今のところ予報電文のみ対応
 					if (report.Control.Title != "緊急地震速報（地震動予報）")
@@ -172,7 +172,7 @@ public partial class EewTelegramSubscriber : ObservableObject
 					// 試験は扱わない
 					if (report.Control.Status is not ("通常" or "訓練"))
 						return;
-					var isTraining = report.Control.Status == "訓練";
+					var isTraining = report.Control.Status == "訓練" && !DrillDisplaySettings.IgnoreTrainingNotation;
 
 					// 今のところ予報電文のみ対応
 					if (report.Control.Title != "緊急地震速報（警報）")

@@ -1,3 +1,4 @@
+using KyoshinEewViewer.Core;
 using KyoshinEewViewer.Series.KyoshinMonitor.Models;
 using KyoshinMonitorLib;
 using System;
@@ -44,7 +45,7 @@ public static class DmdataEewClientMessageConverter
 		return new Models.Eew
 		{
 			Id = message.EventId,
-			IsTraining = message.IsTest,
+			IsTraining = message.IsTest && !DrillDisplaySettings.IgnoreTrainingNotation,
 			Source = EewSource.DmdataEewClient,
 			DisplaySource = string.IsNullOrWhiteSpace(message.Author) ? DisplaySourceName : $"{DisplaySourceName}({message.Author})",
 			IsCancelled = message.IsCanceled,
@@ -115,7 +116,7 @@ public static class DmdataEewClientMessageConverter
 		var sWave = pointForecast.SWave;
 		return new EewPointForecast
 		{
-			EventId = Models.Eew.GetKey(message.EventId, message.IsTest),
+			EventId = Models.Eew.GetKey(message.EventId, message.IsTest && !DrillDisplaySettings.IgnoreTrainingNotation),
 			SourceKey = PointForecastSourceKey,
 			DisplaySource = intensity.Type == "plum" ? $"{DisplaySourceName} (PLUM)" : DisplaySourceName,
 			SerialNo = message.Serial,

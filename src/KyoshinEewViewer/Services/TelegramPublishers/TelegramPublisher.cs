@@ -59,6 +59,15 @@ public abstract class TelegramPublisher : ObservableObject
 	/// 購読を終了する
 	/// </summary>
 	public abstract void Stop(InformationCategory[] categories);
+
+	/// <summary>
+	/// 履歴を再取得して再送する（表示リセット用）。既定は購読の再開で履歴取得をやり直す
+	/// </summary>
+	public virtual void RefreshHistory(InformationCategory[] categories)
+	{
+		Stop(categories);
+		Start(categories);
+	}
 }
 
 public abstract class Telegram(string key, string title, string rawId, DateTime arrivalTime)

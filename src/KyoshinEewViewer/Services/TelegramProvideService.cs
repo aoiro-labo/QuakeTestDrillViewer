@@ -20,11 +20,14 @@ public class TelegramProvideService : IDisposable
 	/// <summary>
 	/// デフォルトのPublisher Types（優先度順）
 	/// </summary>
+	// 本家と同じ優先順位（DM-D.S.S > 防災情報XML）。カテゴリごとに最優先の1経路だけを割り当て、
+	// 他経路の到着は無視する。失敗時は下位へ切り替え、復旧時は優先経路へ戻る。
+	// 電文の更新・履歴（Drill）は本家に無い経路のため最下位のフォールバックとする
 	public static Type[] DefaultPublisherTypes { get; } =
 	[
-		typeof(DrillTelegramPublisher),
 		typeof(DmdataRedundantTelegramPublisher),
 		typeof(JmaXmlTelegramPublisher),
+		typeof(DrillTelegramPublisher),
 	];
 
 	/// <summary>
@@ -433,9 +436,9 @@ public class TelegramProvideService : IDisposable
 				catch (Exception ex) { Logger.LogError(ex, "表示リセット時にサブスクライバーで例外が発生しました。"); }
 			}
 		}
-		var categories = Subscribers.Where(s => s.Value.Count != 0).Select(s => s.Key).ToArray();
-		foreach (var publisher in Publishers.OfType<DrillTelegramPublisher>())
-			publisher.RefreshHistory(categories);
+		// 履歴は割当中の経路から再取得する（非割当経路の到着は優先順位の仕様で無視されるため）
+		foreach (var group in UsingPublisher.GroupBy(u => u.Value, u => u.Key))
+			group.Key.RefreshHistory(group.ToArray());
 		// 強震モニタ観測点シミュレーションも平常状態へ戻す
 		KyoshinMonitorWatchService.RequestTrainingStationsReset();
 		try

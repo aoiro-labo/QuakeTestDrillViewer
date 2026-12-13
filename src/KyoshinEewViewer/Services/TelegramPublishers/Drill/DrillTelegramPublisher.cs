@@ -99,7 +99,7 @@ public class DrillTelegramPublisher(ILogger<DrillTelegramPublisher> logger, Kyos
 	}
 
 	/// <summary>表示リセット後に模擬側の履歴を再取得して表示を戻す</summary>
-	public void RefreshHistory(InformationCategory[] categories)
+	public override void RefreshHistory(InformationCategory[] categories)
 	{
 		if (!Enabled || Cts == null)
 			return;

@@ -132,7 +132,7 @@ public partial class QzssSeries : SeriesBase
 		if (Config.Qzss.IgnoreOtherOrganizationReport && report is OtherOrganizationDCReport)
 			return;
 		// 訓練・試験を無視
-		if (Config.Qzss.IgnoreTrainingOrTestReport && (
+		if (!Config.Drill.EnableDcReport && Config.Qzss.IgnoreTrainingOrTestReport && (
 			(report is JmaDCReport j && j.ReportClassification == ReportClassification.TrainingOrTest) ||
 			(report is OtherOrganizationDCReport o && o.ReportClassification == ReportClassification.TrainingOrTest)
 		))

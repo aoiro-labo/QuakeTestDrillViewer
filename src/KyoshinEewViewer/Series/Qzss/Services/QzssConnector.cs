@@ -9,6 +9,7 @@ using KyoshinMonitorLib;
 using System;
 using System.Diagnostics;
 using System.IO.Ports;
+using System.Net;
 using System.Net.Sockets;
 using System.Reactive.Linq;
 using System.Text;
@@ -83,7 +84,9 @@ public partial class QzssConnector : ObservableObject
 
 		while (!IsClosing)
 		{
-			if (!Config.Qzss.Connect)
+			// 訓練専用: 災危通報は模擬接続先のTCP（DCレポート配信）へ接続し、
+			// 接続状態もそのまま表示に反映する。実受信機・実サービスへは接続しない
+			if (!Config.Drill.EnableDcReport && !Config.Qzss.Connect)
 			{
 				LastLoggedStatus = null;
 				Thread.Sleep(1000);
@@ -91,8 +94,10 @@ public partial class QzssConnector : ObservableObject
 			}
 			try
 			{
-				if (Config.Qzss.ConnectionType == QzssConnectionType.Tcp)
-					ReceiveFromTcp(buffer, parser);
+				if (Config.Drill.EnableDcReport)
+					ReceiveFromTcp(buffer, parser, ResolveMockHost(Config.Drill.MockHost), Config.Drill.DcReportPort);
+				else if (Config.Qzss.ConnectionType == QzssConnectionType.Tcp)
+					ReceiveFromTcp(buffer, parser, Config.Qzss.TcpHost.Trim(), Config.Qzss.TcpPort);
 				else
 					ReceiveFromSerial(buffer, parser);
 			}
@@ -100,7 +105,7 @@ public partial class QzssConnector : ObservableObject
 			catch (Exception ex)
 			{
 				// 接続解除や終了に伴って閉じた場合の例外は記録しない
-				if (Config.Qzss.Connect && !IsClosing && ShouldLogStatus($"error:{ex.GetType().FullName}:{ex.Message}"))
+				if ((Config.Drill.EnableDcReport || Config.Qzss.Connect) && !IsClosing && ShouldLogStatus($"error:{ex.GetType().FullName}:{ex.Message}"))
 					Logger.LogWarning(ex, "災危通報の受信中にエラーが発生しました");
 			}
 			finally
@@ -109,6 +114,23 @@ public partial class QzssConnector : ObservableObject
 				Thread.Sleep(1000);
 			}
 		}
+	}
+
+	// 模擬接続先はループバック/プライベートのみ許可し、それ以外は127.0.0.1へ戻す
+	private static string ResolveMockHost(string? hostValue)
+	{
+		var host = hostValue?.Trim();
+		if (string.Equals(host, "localhost", StringComparison.OrdinalIgnoreCase))
+			return "localhost";
+		if (IPAddress.TryParse(host, out var ip))
+		{
+			if (IPAddress.IsLoopback(ip))
+				return host!;
+			var b = ip.GetAddressBytes();
+			if (b.Length == 4 && (b[0] == 10 || (b[0] == 172 && b[1] >= 16 && b[1] <= 31) || (b[0] == 192 && b[1] == 168) || (b[0] == 169 && b[1] == 254)))
+				return host!;
+		}
+		return "127.0.0.1";
 	}
 
 	private void ReceiveFromSerial(byte[] buffer, NmeaUbxFrameParser parser)
@@ -145,16 +167,17 @@ public partial class QzssConnector : ObservableObject
 		}
 	}
 
-	private void ReceiveFromTcp(byte[] buffer, NmeaUbxFrameParser parser)
+	private void ReceiveFromTcp(byte[] buffer, NmeaUbxFrameParser parser, string host, int port)
 	{
-		var host = Config.Qzss.TcpHost.Trim();
-		var port = Config.Qzss.TcpPort;
 		if (host.Length == 0)
 			return;
 
 		using var client = new TcpClient { ReceiveTimeout = TcpTimeoutMs };
-		// 接続解除されたらソケットを閉じ、接続待ち・受信待ちを打ち切る
+		// 接続解除・接続先変更でソケットを閉じ、接続待ち・受信待ちを打ち切る
 		using var disconnectSubscription = Config.Qzss.ObservePropertyChanged(x => x.Connect).Where(c => !c).SubscribeLoggingErrors(x => client.Close());
+		using var drillSubscription = Config.Drill.ObservePropertyChanged(x => x.EnableDcReport).SubscribeLoggingErrors(x => client.Close());
+		using var hostSubscription = Config.Drill.ObservePropertyChanged(x => x.MockHost).SubscribeLoggingErrors(x => client.Close());
+		using var portSubscription = Config.Drill.ObservePropertyChanged(x => x.DcReportPort).SubscribeLoggingErrors(x => client.Close());
 
 		using (var timeout = new CancellationTokenSource(TcpTimeoutMs))
 		{
