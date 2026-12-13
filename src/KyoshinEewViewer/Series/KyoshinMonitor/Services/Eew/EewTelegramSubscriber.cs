@@ -92,7 +92,7 @@ public partial class EewTelegramSubscriber : ObservableObject
 						Id = report.Head.EventId,
 						IsTraining = isTraining,
 						Source = EewSource.Dmdata,
-						DisplaySource = $"DM-D.S.S({report.Control.EditorialOffice})",
+						DisplaySource = $"DM-D.S.S({NormalizeEditorialOffice(report.Control.EditorialOffice)})",
 						ReceiveTime = Timer.CurrentTime,
 						SerialNo = report.Head.SerialAsInt,
 						IsFinal = report.EewBody.NextAdvisory == "この情報をもって、緊急地震速報：最終報とします。",
@@ -197,7 +197,7 @@ public partial class EewTelegramSubscriber : ObservableObject
 						Id = report.Head.EventId,
 						IsTraining = isTraining,
 						Source = EewSource.Dmdata,
-						DisplaySource = $"DM-D.S.S({report.Control.EditorialOffice}) 警報電文",
+						DisplaySource = $"DM-D.S.S({NormalizeEditorialOffice(report.Control.EditorialOffice)}) 警報電文",
 						ReceiveTime = Timer.CurrentTime,
 						SerialNo = report.Head.SerialAsInt,
 						IsFinal = report.EewBody.NextAdvisory == "この情報をもって、緊急地震速報：最終報とします。",
@@ -260,4 +260,10 @@ public partial class EewTelegramSubscriber : ObservableObject
 		if (Design.IsDesignMode)
 			Enabled = true;
 	}
+
+	// 受信元表記は本家と同じ経路名で出す。疑似電文の編集官署名は実際の官署名へ寄せる
+	private static string NormalizeEditorialOffice(string? office)
+		=> string.IsNullOrWhiteSpace(office) || office.Contains("疑似") || office.Contains("Yuresou") || office.Contains("模擬") || office.Contains("訓練")
+			? "気象庁本庁"
+			: office;
 }
