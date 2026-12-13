@@ -125,7 +125,7 @@ public class DrillTelegramPublisher(ILogger<DrillTelegramPublisher> logger, Kyos
 				using var doc = JsonDocument.Parse(json);
 				if (doc.RootElement.TryGetProperty("time", out var el)
 					&& DateTime.TryParse(el.GetString(), out var scenarioTime))
-					TimerService.ReportScenarioTime(scenarioTime);
+					TimerService.ReportScenarioTime(scenarioTime, authoritative: true);
 			}
 			catch (OperationCanceledException) { return; }
 			catch { /* 時刻を返さない模擬接続先では観測点ストリームの時刻を使う */ }

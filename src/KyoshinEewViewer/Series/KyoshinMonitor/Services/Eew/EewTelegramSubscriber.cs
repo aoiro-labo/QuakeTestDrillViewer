@@ -98,7 +98,8 @@ public partial class EewTelegramSubscriber : ObservableObject
 						IsFinal = report.EewBody.NextAdvisory == "この情報をもって、緊急地震速報：最終報とします。",
 						MaxIntensity = report.EewBody.Intensity?.Forecast?.ForecastIntFrom.ToJmaIntensity() ?? JmaIntensity.Unknown,
 						IsIntensityOver = report.EewBody.Intensity?.Forecast?.ForecastIntTo == "over",
-						// TODO LPGM
+						MaxLpgmIntensity = report.EewBody.Intensity?.Forecast?.ForecastLgIntFrom?.ToLpgmIntensity() ?? LpgmIntensity.Unknown,
+						IsLpgmIntensityOver = report.EewBody.Intensity?.Forecast?.ForecastLgIntTo == "over",
 						Hypocenter = new EewHypocenter
 						{
 							OccurrenceTime = earthquake.OriginTime?.DateTime ?? report.EewBody.Earthquake?.ArrivalTime.DateTime ?? throw new Exception("OccurrenceTime が取得できません"),
@@ -203,6 +204,8 @@ public partial class EewTelegramSubscriber : ObservableObject
 						IsFinal = report.EewBody.NextAdvisory == "この情報をもって、緊急地震速報：最終報とします。",
 						MaxIntensity = report.EewBody.Intensity?.Forecast?.ForecastIntFrom.ToJmaIntensity() ?? JmaIntensity.Unknown,
 						IsIntensityOver = report.EewBody.Intensity?.Forecast?.ForecastIntTo == "over",
+						MaxLpgmIntensity = report.EewBody.Intensity?.Forecast?.ForecastLgIntFrom?.ToLpgmIntensity() ?? LpgmIntensity.Unknown,
+						IsLpgmIntensityOver = report.EewBody.Intensity?.Forecast?.ForecastLgIntTo == "over",
 						Hypocenter = new EewHypocenter
 						{
 							OccurrenceTime = earthquake.OriginTime?.DateTime ?? report.EewBody.Earthquake?.ArrivalTime.DateTime ?? throw new Exception("OccurrenceTime が取得できません"),

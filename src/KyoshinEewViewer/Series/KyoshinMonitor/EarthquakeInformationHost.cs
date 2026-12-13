@@ -251,10 +251,8 @@ public abstract partial class EarthquakeInformationHost(bool isReplay, KyoshinEe
 			CheckLocation(new(l.Latitude + .3f, l.Longitude + .3f));
 		}
 
-		// Event（訓練検証では模擬観測点の検知範囲が広がりすぎるためEEW範囲を優先する）
-		foreach (var e in true
-			? []
-			: KyoshinEvents.Where(k => k.Level >= Config.KyoshinMonitor.EventNotificationLevel))
+		// Event
+		foreach (var e in KyoshinEvents.Where(k => k.Level >= Config.KyoshinMonitor.EventNotificationLevel))
 		{
 			CheckLocation2(e.TopLeft);
 			CheckLocation2(e.BottomRight);

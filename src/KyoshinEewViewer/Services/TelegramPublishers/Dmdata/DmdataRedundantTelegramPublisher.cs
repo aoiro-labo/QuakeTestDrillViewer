@@ -401,6 +401,10 @@ public class DmdataRedundantTelegramPublisher : TelegramPublisher, IDisposable
 			var api = Config.Drill.DmdataBaseUrl;
 			Config.Dmdata.ApiBaseUrl = api + "/dmdata";
 			Config.Dmdata.DataApiBaseUrl = api + "/dmdata";
+			// DmdataSharp の接続先指定は URL ではなくホスト名。ws://... を渡すと
+			// ホスト名として解釈できず WebSocket が張れず、PULL のみに落ちる
+			Config.Dmdata.WebSocketDefaultEndpoint = new Uri(api).Host;
+			Config.Dmdata.WebSocketRedundantEndpoints = [];
 			Config.Dmdata.ReceiveTraining = true;
 			Config.Dmdata.UseRedundancy = false;
 			Credential = new OAuthClientCredential(ClientBuilder.HttpClient, RequiredScope, "drill-mock", "drill-mock");
@@ -426,6 +430,8 @@ public class DmdataRedundantTelegramPublisher : TelegramPublisher, IDisposable
 					var api2 = Config.Drill.DmdataBaseUrl;
 					Config.Dmdata.ApiBaseUrl = api2 + "/dmdata";
 					Config.Dmdata.DataApiBaseUrl = api2 + "/dmdata";
+					Config.Dmdata.WebSocketDefaultEndpoint = new Uri(api2).Host;
+					Config.Dmdata.WebSocketRedundantEndpoints = [];
 					ApiClient = BuildApiClient(Credential);
 					DataProcessor.SetApiClient(ApiClient);
 					OnInformationCategoryUpdated();
@@ -1148,7 +1154,11 @@ public class DmdataRedundantTelegramPublisher : TelegramPublisher, IDisposable
 	}
 
 	public class DmdataEewTelegram(DataWebSocketMessage e)
-		: Telegram(e.Id, e.XmlReport!.Control.Title, e.Head.Type, e.XmlReport!.Control.DateTime)
+		: Telegram(
+			e.Id,
+			e.XmlReport?.Control.Title ?? (e.Head.Type == "VXSE43" ? "緊急地震速報（警報）" : "緊急地震速報（地震動予報）"),
+			e.Head.Type,
+			e.XmlReport?.Control.DateTime ?? e.Head.Time)
 	{
 		public override Task<Stream> GetBodyAsync() => Task.FromResult(e.GetBodyStream());
 		public override void Cleanup() { }

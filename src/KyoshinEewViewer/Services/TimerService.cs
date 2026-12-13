@@ -61,13 +61,53 @@ public partial class TimerService
 	public DateTime CurrentTime => ApplyDrillClock(LastElapsedTime + (DateTime.Now - LastElapsedLocalTime));
 
 	// 模擬接続から受け取ったシナリオ時刻（カスタムデータ）。観測点ストリームの time や
-	// 模擬接続先の /time.json から報告される
+	// 模擬接続先の /time.json から報告される。
+	// 両者は基準が食い違うことがある（観測点は元の発震日時基準、電文は再生開始基準など）ため、
+	// 同じ入れ物へ交互に上書きすると表示時刻が毎秒往復し、P波・S波の円が点滅する。
+	// 電文側（/time.json）を正とし、観測点側は電文側が来ていないときだけ使う。
+	// また報告時刻は秒までしか無いことが多く、そのまま基準にし直すと最大1秒戻るため、
+	// 外挿した現在時刻より少しだけ古い報告では基準を動かさず、鮮度だけ更新する。
+	private static readonly Lock _scenarioLock = new();
 	private static DateTime? _scenarioTime;
 	private static DateTime _scenarioReceivedAt;
-	public static void ReportScenarioTime(DateTime scenarioTime)
+	private static DateTime _scenarioLastReportAt;
+	private static DateTime _authoritativeLastReportAt;
+	private static DateTime? _lastAuthoritativeReportedTime;
+
+	public static void ReportScenarioTime(DateTime scenarioTime, bool authoritative)
 	{
-		_scenarioTime = scenarioTime;
-		_scenarioReceivedAt = DateTime.Now;
+		lock (_scenarioLock)
+		{
+			var now = DateTime.Now;
+			if (!authoritative && now - _authoritativeLastReportAt < TimeSpan.FromSeconds(10))
+				return;
+			if (authoritative)
+			{
+				_authoritativeLastReportAt = now;
+				// 同じ発表時刻の繰り返しはシナリオ現在時刻ではないため、基準を戻さない
+				if (_scenarioTime != null && _lastAuthoritativeReportedTime == scenarioTime)
+				{
+					_scenarioLastReportAt = now;
+					return;
+				}
+				_lastAuthoritativeReportedTime = scenarioTime;
+			}
+			if (_scenarioTime is { } current && now - _scenarioLastReportAt < TimeSpan.FromSeconds(10))
+			{
+				var extrapolated = current + (now - _scenarioReceivedAt);
+				var behind = extrapolated - scenarioTime;
+				// 秒切り捨てや配信遅延の範囲では時刻を戻さない。大きく戻る報告は
+				// シーク・再生し直しとして受け付ける
+				if (behind > TimeSpan.Zero && behind <= TimeSpan.FromSeconds(2))
+				{
+					_scenarioLastReportAt = now;
+					return;
+				}
+			}
+			_scenarioTime = scenarioTime;
+			_scenarioReceivedAt = now;
+			_scenarioLastReportAt = now;
+		}
 	}
 
 	private DateTime ApplyDrillClock(DateTime realTime)
@@ -79,8 +119,11 @@ public partial class TimerService
 			case 1:
 				return realTime.AddSeconds(Config.Drill.ManualTimeOffsetSeconds);
 			default:
-				if (_scenarioTime is { } scenario && (DateTime.Now - _scenarioReceivedAt) < TimeSpan.FromSeconds(10))
-					return scenario + (DateTime.Now - _scenarioReceivedAt);
+				lock (_scenarioLock)
+				{
+					if (_scenarioTime is { } scenario && DateTime.Now - _scenarioLastReportAt < TimeSpan.FromSeconds(10))
+						return scenario + (DateTime.Now - _scenarioReceivedAt);
+				}
 				return realTime.AddSeconds(Config.Drill.ManualTimeOffsetSeconds);
 		}
 	}

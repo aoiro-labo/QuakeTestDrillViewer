@@ -208,6 +208,11 @@
 		</StackPanel>
         <Border Grid.Row="3" Classes="separator" CornerRadius="0,0,4,4">
 			<WrapPanel Margin="5,0">
+				<StackPanel IsVisible="{Binding HasMaxLpgmIntensity}" Orientation="Horizontal" Spacing="4" Margin="0,0,10,0" VerticalAlignment="Center">
+					<TextBlock Text="長周期階級" FontSize="12" VerticalAlignment="Center" />
+					<controls:LpgmIntensityIcon Intensity="{Binding MaxLpgmIntensity}" Height="18" WideMode="True" VerticalAlignment="Center" />
+					<TextBlock Text="以上" IsVisible="{Binding IsLpgmIntensityOver}" FontSize="12" VerticalAlignment="Center" />
+				</StackPanel>
 				<TextBlock Text="{Binding DisplaySource, StringFormat={}受信元: {0}}" FontSize="12" Margin="0,0,10,0" />
 				<TextBlock IsVisible="{Binding IsFillIntensityForecastCalculated}" Text="{Binding CalculatedIntensityForecastSource, StringFormat={}地域の予想震度: {0} 計算値, Mode=OneWay}" FontSize="12" />
 			</WrapPanel>

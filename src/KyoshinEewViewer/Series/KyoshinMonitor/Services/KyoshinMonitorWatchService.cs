@@ -695,7 +695,7 @@ public class KyoshinMonitorWatchService
 				&& DateTime.TryParse(timeEl.GetString(), out var scenarioTime)
 				? scenarioTime : time;
 			if (displayTime != time)
-				TimerService.ReportScenarioTime(displayTime);
+				TimerService.ReportScenarioTime(displayTime, authoritative: false);
 			// 長周期地震動モニタ表示では4番目の長周期階級相当値を震度換算して使う
 			var src = root.GetProperty("points").EnumerateArray()
 				.Select(e => (Lat: e[0].GetDouble(), Lon: e[1].GetDouble(),

@@ -1,3 +1,4 @@
+using KyoshinEewViewer.Core;
 using KyoshinMonitorLib;
 using System;
 using System.Collections.Generic;
@@ -81,7 +82,17 @@ public record Eew
 	/// <summary>
 	/// 最大長周期地震動階級
 	/// </summary>
-	// public LpgmIntensity LpgmIntensity { get; init; } = LpgmIntensity.Unknown;
+	public LpgmIntensity MaxLpgmIntensity { get; init; } = LpgmIntensity.Unknown;
+
+	/// <summary>
+	/// 最大長周期地震動階級に 以上 がつくかどうか
+	/// </summary>
+	public bool IsLpgmIntensityOver { get; init; }
+
+	/// <summary>
+	/// 表示できる最大長周期地震動階級があるか
+	/// </summary>
+	public bool HasMaxLpgmIntensity => MaxLpgmIntensity is >= LpgmIntensity.LpgmInt0 and <= LpgmIntensity.LpgmInt4;
 
 	/// <summary>
 	/// 震源情報
