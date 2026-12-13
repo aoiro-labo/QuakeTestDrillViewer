@@ -65,7 +65,7 @@ internal static class EewMapDisplay
 			? eew.IsTrueCancelled ? "(取消)" : "(取消?)"
 			: eew.IsFinal ? "(終)" : "";
 		var place = string.IsNullOrWhiteSpace(eew.Hypocenter?.Place) ? "震源地不明" : eew.Hypocenter.Place;
-		var magnitude = eew.Hypocenter?.Magnitude is { } value
+		var magnitude = eew.Hypocenter?.Magnitude is { } value && float.IsFinite(value)
 			? value.ToString("0.0", CultureInfo.InvariantCulture)
 			: "不明";
 		var intensity = eew.MaxIntensity == KyoshinMonitorLib.JmaIntensity.Unknown

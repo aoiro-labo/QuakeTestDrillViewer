@@ -70,6 +70,20 @@ public abstract partial class EarthquakeInformationFragment : ObservableObject
 		return (location, locationError, depth, depthError);
 	}
 
+	/// <summary>
+	/// マグニチュードを読み取る。<br/>
+	/// 値が NaN の場合（マグニチュード不明や巨大地震）は代替テキストに description を使い、
+	/// description がなければ「M不明」とする。condition="不明" で値がない場合も同じ扱いにする。
+	/// </summary>
+	private static (float Magnitude, string? AlternativeText) ParseMagnitude<TView>(KyoshinEewViewer.JmaXmlParser.Data.PhysicalQuantity<TView> magnitude)
+	{
+		if (magnitude.ValueAsFloat is { } value && !float.IsNaN(value))
+			return (value, null);
+		if ((magnitude.ValueAsFloat is { } nan && float.IsNaN(nan)) || magnitude.Condition == "不明")
+			return (float.NaN, string.IsNullOrWhiteSpace(magnitude.Description) ? "M不明" : magnitude.Description);
+		throw new EarthquakeInformationFragmentProcessException("Magnitude がfloatにパースできません");
+	}
+
 	// メモ　取り消しは上位でやる
 	public static EarthquakeInformationFragment CreateFromJmxXmlDocument(Telegram telegram, JmaXmlDocument<EarthquakeFragmentView> report)
 	{
@@ -82,6 +96,7 @@ public abstract partial class EarthquakeInformationFragment : ObservableObject
 						throw new EarthquakeInformationFragmentProcessException("Earthquake がみつかりません");
 
 					var (location, locationError, depth, depthError) = ParseHypocenterCoordinates(earthquake.Hypocenter.Area.Coordinates.Select(c => (c.Type, c.Value)));
+					var (magnitude, magnitudeAlternativeText) = ParseMagnitude(earthquake.Magnitude);
 
 					return new HypocenterInformationFragment
 					{
@@ -93,9 +108,8 @@ public abstract partial class EarthquakeInformationFragment : ObservableObject
 
 						OccurrenceTime = earthquake.OriginTime.DateTime,
 						Place = earthquake.Hypocenter.Area.Name,
-						Magnitude = earthquake.Magnitude.ValueAsFloat is { } m ? m
-							: throw new EarthquakeInformationFragmentProcessException("Magnitude がfloatにパースできません"),
-						MagnitudeAlternativeText = float.IsNaN(m) ? earthquake.Magnitude.Description : null,
+						Magnitude = magnitude,
+						MagnitudeAlternativeText = magnitudeAlternativeText,
 						Depth = depth,
 						DepthError = depthError,
 						Location = location
@@ -155,6 +169,7 @@ public abstract partial class EarthquakeInformationFragment : ObservableObject
 						throw new EarthquakeInformationFragmentProcessException("Earthquake がみつかりません");
 
 					var (location, locationError, depth, depthError) = ParseHypocenterCoordinates(earthquake.Hypocenter.Area.Coordinates.Select(c => (c.Type, c.Value)));
+					var (magnitude, magnitudeAlternativeText) = ParseMagnitude(earthquake.Magnitude);
 
 					MatchCollection? volcanoMatches = null;
 					if (report.EarthquakeBody.Comments?.FreeFormComment is string fc)
@@ -170,9 +185,8 @@ public abstract partial class EarthquakeInformationFragment : ObservableObject
 
 						OccurrenceTime = earthquake.OriginTime.DateTime,
 						Place = earthquake.Hypocenter.Area.Name,
-						Magnitude = earthquake.Magnitude.ValueAsFloat is { } m ? m
-							: throw new EarthquakeInformationFragmentProcessException("Magnitude がfloatにパースできません"),
-						MagnitudeAlternativeText = float.IsNaN(m) ? earthquake.Magnitude.Description : null,
+						Magnitude = magnitude,
+						MagnitudeAlternativeText = magnitudeAlternativeText,
 						Depth = depth,
 						DepthError = depthError,
 						Location = location
@@ -194,6 +208,7 @@ public abstract partial class EarthquakeInformationFragment : ObservableObject
 						throw new EarthquakeInformationFragmentProcessException("Earthquake がみつかりません");
 
 					var (location, locationError, depth, depthError) = ParseHypocenterCoordinates(earthquake.Hypocenter.Area.Coordinates.Select(c => (c.Type, c.Value)));
+					var (magnitude, magnitudeAlternativeText) = ParseMagnitude(earthquake.Magnitude);
 
 					return new LpgmIntensityInformationFragment
 					{
@@ -205,9 +220,8 @@ public abstract partial class EarthquakeInformationFragment : ObservableObject
 
 						OccurrenceTime = earthquake.OriginTime.DateTime,
 						Place = earthquake.Hypocenter.Area.Name,
-						Magnitude = earthquake.Magnitude.ValueAsFloat is { } m ? m
-							: throw new EarthquakeInformationFragmentProcessException("Magnitude がfloatにパースできません"),
-						MagnitudeAlternativeText = float.IsNaN(m) ? earthquake.Magnitude.Description : null,
+						Magnitude = magnitude,
+						MagnitudeAlternativeText = magnitudeAlternativeText,
 						Depth = depth,
 						DepthError = depthError,
 						Location = location
@@ -247,6 +261,7 @@ public abstract partial class EarthquakeInformationFragment : ObservableObject
 			var earthquake = earthquakes[i];
 
 			var (location, locationError, depth, depthError) = ParseHypocenterCoordinates(earthquake.Hypocenter.Area.Coordinates.Select(c => (c.Type, c.Value)));
+			var (magnitude, magnitudeAlternativeText) = ParseMagnitude(earthquake.Magnitude);
 
 			result[i] = (eventIds[i], new HypocenterInformationFragment
 			{
@@ -261,9 +276,8 @@ public abstract partial class EarthquakeInformationFragment : ObservableObject
 				Location = location
 							?? throw new EarthquakeInformationFragmentProcessException("Location がみつかりません"),
 				LocationError = locationError,
-				Magnitude = earthquake.Magnitude.ValueAsFloat is { } m ? m
-							: throw new EarthquakeInformationFragmentProcessException("Magnitude がfloatにパースできません"),
-				MagnitudeAlternativeText = float.IsNaN(m) ? earthquake.Magnitude.Description : null,
+				Magnitude = magnitude,
+				MagnitudeAlternativeText = magnitudeAlternativeText,
 				Depth = depth,
 				DepthError = depthError,
 

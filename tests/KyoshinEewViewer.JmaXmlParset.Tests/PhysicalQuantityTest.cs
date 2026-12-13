@@ -92,6 +92,22 @@ public partial class PhysicalQuantityTest
 		Assert.Null(node.ValueAsInt);
 	}
 
+	private static ReadOnlySpan<byte> MagnitudeUnknownWithoutDescription() => "<?xml version=\"1.0\" encoding=\"UTF-8\"?><Report><Body><Earthquake><jmx_eb:Magnitude type=\"マグニチュード\" condition=\"不明\">NaN</jmx_eb:Magnitude></Earthquake></Body></Report>"u8;
+
+	[Fact]
+	public void ParseMagnitudeUnknownNodeWithoutDescription()
+	{
+		var node = Read(MagnitudeUnknownWithoutDescription());
+		Assert.Equal("jmx_eb:Magnitude", node.Name);
+		Assert.Equal("マグニチュード", node.Type);
+		Assert.Null(node.Unit);
+		Assert.Equal("不明", node.Condition);
+		Assert.Null(node.Description);
+		Assert.Null(node.RefId);
+		Assert.Equal("NaN", node.Value);
+		Assert.True(node.ValueAsFloat is float.NaN);
+	}
+
 	private static ReadOnlySpan<byte> Magnitude2() => "<?xml version=\"1.0\" encoding=\"UTF-8\"?><Report><Body><Earthquake><jmx_eb:Magnitude type=\"Mj\" description=\"M 不明\">NaN</jmx_eb:Magnitude></Earthquake></Body></Report>"u8;
 
 	[Fact]

@@ -125,6 +125,18 @@ public partial class TimerService
 		return null;
 	}
 
+	// シナリオ時刻が凍結中（rate=0、一時停止・シーク凍結）の場合にその凍結時刻を返す。
+	// 凍結中でない、または報告が古い場合は null
+	public static DateTime? ScenarioFrozenTime()
+	{
+		lock (_scenarioLock)
+		{
+			if (_scenarioTime is { } scenario && _scenarioRate <= 0 && DateTime.Now - _scenarioLastReportAt < TimeSpan.FromSeconds(10))
+				return scenario;
+		}
+		return null;
+	}
+
 	private DateTime ApplyDrillClock(DateTime realTime)
 	{
 		switch (Config.Drill.TimeSyncMode)

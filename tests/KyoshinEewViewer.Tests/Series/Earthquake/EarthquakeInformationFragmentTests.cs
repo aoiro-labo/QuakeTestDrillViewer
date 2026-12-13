@@ -180,6 +180,26 @@ public class EarthquakeInformationFragmentTests
 		Assert.Null(fragment.Comment);
 	}
 
+	[Fact(DisplayName = "description のないマグニチュード不明（condition=不明・NaN）は M不明 として読み取れる")]
+	public void MagnitudeUnknownWithoutDescription()
+	{
+		const string magnitude = "<jmx_eb:Magnitude type=\"Mj\" description=\"Ｍ５．１\">5.1</jmx_eb:Magnitude>";
+		foreach (var unknown in new[]
+		{
+			"<jmx_eb:Magnitude type=\"マグニチュード\" condition=\"不明\">NaN</jmx_eb:Magnitude>",
+			"<jmx_eb:Magnitude type=\"マグニチュード\" condition=\"不明\" />",
+		})
+		{
+			var body = Earthquake.Replace(magnitude, unknown);
+			foreach (var title in new[] { "震源に関する情報", "震源・震度に関する情報" })
+			{
+				var fragment = Assert.IsAssignableFrom<HypocenterInformationFragment>(Create(Report(title, body)));
+				Assert.True(float.IsNaN(fragment.Magnitude));
+				Assert.Equal("M不明", fragment.MagnitudeAlternativeText);
+			}
+		}
+	}
+
 	[Fact(DisplayName = "長周期地震動に関する観測情報から長周期地震動階級を読み取れる")]
 	public void LpgmReport()
 	{

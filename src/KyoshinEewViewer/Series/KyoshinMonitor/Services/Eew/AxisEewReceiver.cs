@@ -168,8 +168,9 @@ internal class AxisEewReceiver
 		return int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var result) ? result : null;
 	}
 
+	// "NaN" や "不明" はマグニチュード不明として Magnitude なしにする
 	private static float? ResolveMagnitude(string? magnitude)
-		=> float.TryParse(magnitude, NumberStyles.Float, CultureInfo.InvariantCulture, out var result) ? result : null;
+		=> float.TryParse(magnitude, NumberStyles.Float, CultureInfo.InvariantCulture, out var result) && float.IsFinite(result) ? result : null;
 
 	private static JmaIntensity ResolveIntensity(string? intensity)
 		=> string.IsNullOrWhiteSpace(intensity) ? JmaIntensity.Unknown : intensity.ToJmaIntensity();

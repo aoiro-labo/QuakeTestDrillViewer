@@ -51,9 +51,33 @@ public class EewTelegramSubscriberTests
 		Assert.False(controller.TryGetEew(trainingKey, out _));
 	}
 
-	private static async Task ReceiveAsync(MockTelegramPublisher publisher, string status, string infoType, int serial, Func<bool> condition)
+	[Fact(DisplayName = "マグニチュード不明（condition=不明・NaN）の EEW は Magnitude なしとして受信する")]
+	public async Task マグニチュード不明のEEWを受信する()
 	{
-		publisher.SimulateTelegramArrival(InformationCategory.EewForecast, CreateTelegram(status, infoType, serial));
+		var config = new KyoshinEewViewerConfiguration();
+		var controller = new EewController(
+			NullLogger<EewController>.Instance,
+			null!,
+			config,
+			new SoundPlayerService(config, NullLogger<SoundPlayerService>.Instance),
+			new WorkflowService(NullLogger<WorkflowService>.Instance));
+		var publisher = new MockTelegramPublisher { SupportedCategories = [InformationCategory.EewForecast, InformationCategory.EewWarning] };
+		var serviceProvider = new Mock<IServiceProvider>();
+		serviceProvider.Setup(x => x.GetService(typeof(MockTelegramPublisher))).Returns(publisher);
+		var telegramProvider = new TelegramProvideService(NullLogger<TelegramProvideService>.Instance, serviceProvider.Object);
+		_ = new EewTelegramSubscriber(NullLogger<EewTelegramSubscriber>.Instance, controller, telegramProvider, new TimerService(NullLogger<TimerService>.Instance, config));
+		await telegramProvider.StartAsync([typeof(MockTelegramPublisher)]);
+
+		await ReceiveAsync(publisher, "通常", "発表", 1, () => controller.TryGetEew(EventId, out _),
+			"<jmx_eb:Magnitude type=\"マグニチュード\" condition=\"不明\">NaN</jmx_eb:Magnitude>");
+		Assert.True(controller.TryGetEew(EventId, out var eew));
+		Assert.NotNull(eew!.Hypocenter);
+		Assert.Null(eew.Hypocenter.Magnitude);
+	}
+
+	private static async Task ReceiveAsync(MockTelegramPublisher publisher, string status, string infoType, int serial, Func<bool> condition, string? magnitude = null)
+	{
+		publisher.SimulateTelegramArrival(InformationCategory.EewForecast, CreateTelegram(status, infoType, serial, magnitude));
 		using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
 		while (!condition())
 		{
@@ -63,10 +87,10 @@ public class EewTelegramSubscriberTests
 		}
 	}
 
-	private static MockTelegram CreateTelegram(string status, string infoType, int serial)
-		=> new($"{status}-{infoType}-{serial}", "緊急地震速報（地震動予報）", $"{status}-{infoType}-{serial}", new DateTime(2026, 11, 8, 12, 0, serial), Encoding.UTF8.GetBytes(EewXml(status, infoType, serial)));
+	private static MockTelegram CreateTelegram(string status, string infoType, int serial, string? magnitude = null)
+		=> new($"{status}-{infoType}-{serial}", "緊急地震速報（地震動予報）", $"{status}-{infoType}-{serial}", new DateTime(2026, 11, 8, 12, 0, serial), Encoding.UTF8.GetBytes(EewXml(status, infoType, serial, magnitude)));
 
-	private static string EewXml(string status, string infoType, int serial)
+	private static string EewXml(string status, string infoType, int serial, string? magnitude = null)
 		=> $"""
 			<?xml version="1.0" encoding="UTF-8"?>
 			<Report xmlns="http://xml.kishou.go.jp/jmaxml1/" xmlns:jmx="http://xml.kishou.go.jp/jmaxml1/">
@@ -107,7 +131,7 @@ public class EewTelegramSubscriberTests
 			          <NumberOfMagnitudeCalculation>4</NumberOfMagnitudeCalculation>
 			        </Accuracy>
 			      </Hypocenter>
-			      <jmx_eb:Magnitude type="Mj" description="Ｍ４．５">4.5</jmx_eb:Magnitude>
+			      {magnitude ?? "<jmx_eb:Magnitude type=\"Mj\" description=\"Ｍ４．５\">4.5</jmx_eb:Magnitude>"}
 			    </Earthquake>
 			    <Intensity>
 			      <Forecast>

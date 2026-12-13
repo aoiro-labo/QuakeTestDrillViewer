@@ -76,6 +76,21 @@ public class AxisEewReceiverTests
 		Assert.Null(eew.WarningAreas);
 	}
 
+	[Theory(DisplayName = "AXISのマグニチュードが NaN_不明_空のときは Magnitude なしとして取り込む")]
+	[InlineData("NaN")]
+	[InlineData("不明")]
+	[InlineData("")]
+	public void Axisのマグニチュード不明はMagnitudeなしとして取り込む(string magnitude)
+	{
+		var message = CreateMessage("緊急地震速報（予報）", "4");
+		message.Magnitude = magnitude;
+
+		var (eew, _) = ReceiveEew(message);
+
+		Assert.NotNull(eew.Hypocenter);
+		Assert.Null(eew.Hypocenter.Magnitude);
+	}
+
 	[Fact(DisplayName = "AXISのキャンセル報は震源情報がなくても予報電文と警報電文で振り分けて取り消す")]
 	public void Axisのキャンセル報は予報電文と警報電文で振り分けて取り消す()
 	{

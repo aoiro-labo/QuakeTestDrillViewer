@@ -82,7 +82,15 @@ public class KyoshinMonitorWatchService
 	/// <summary>
 	/// タイムシフトなども含めた現在時刻
 	/// </summary>
-	public DateTime CurrentDisplayTime => LastElapsedDelayedTime + Stopwatch.Elapsed;
+	/// <remarks>
+	/// シナリオ時刻の凍結中（rate=0）は遅延タイマーの時刻が変わらず Stopwatch が
+	/// 再起動されないため、そのまま実時間の経過分を足すと P波・S波の円だけが
+	/// 広がり続ける。凍結中は凍結時刻そのものを返す
+	/// </remarks>
+	public DateTime CurrentDisplayTime =>
+		Config.Drill.TimeSyncMode == 0 && TimerService.ScenarioFrozenTime() is { } frozen
+			? frozen
+			: LastElapsedDelayedTime + Stopwatch.Elapsed;
 	private DateTime LastElapsedDelayedTime { get; set; }
 	
 	public ObservationPointsFileHeader? PointsFileHeader { get; private set; }
