@@ -1154,11 +1154,7 @@ public class DmdataRedundantTelegramPublisher : TelegramPublisher, IDisposable
 	}
 
 	public class DmdataEewTelegram(DataWebSocketMessage e)
-		: Telegram(
-			e.Id,
-			e.XmlReport?.Control.Title ?? (e.Head.Type == "VXSE43" ? "緊急地震速報（警報）" : "緊急地震速報（地震動予報）"),
-			e.Head.Type,
-			e.XmlReport?.Control.DateTime ?? e.Head.Time)
+		: Telegram(e.Id, e.XmlReport!.Control.Title, e.Head.Type, e.XmlReport!.Control.DateTime)
 	{
 		public override Task<Stream> GetBodyAsync() => Task.FromResult(e.GetBodyStream());
 		public override void Cleanup() { }

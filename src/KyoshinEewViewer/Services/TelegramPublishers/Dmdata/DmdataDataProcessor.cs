@@ -6,9 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Net.Http;
 using System.Threading.Tasks;
-using System.Xml.Linq;
 using Microsoft.Extensions.Logging;
 
 namespace KyoshinEewViewer.Services.TelegramPublishers.Dmdata;
@@ -67,26 +65,8 @@ public class DmdataDataProcessor
 		}
 	};
 
-	// xmlReport が無い配信でも電文種別から表示名を決められるようにする
-	private static readonly Dictionary<string, string> TitleMap = new()
-	{
-		{ "VXSE42", "緊急地震速報（予報）" },
-		{ "VXSE43", "緊急地震速報（警報）" },
-		{ "VXSE45", "緊急地震速報（地震動予報）" },
-		{ "VXSE51", "震度速報" },
-		{ "VXSE52", "震源に関する情報" },
-		{ "VXSE53", "震源・震度に関する情報" },
-		{ "VXSE61", "顕著な地震の震源要素更新のお知らせ" },
-		{ "VXSE62", "長周期地震動に関する観測情報" },
-		{ "VTSE41", "津波警報・注意報・予報" },
-		{ "VTSE51", "津波情報" },
-		{ "VTSE52", "沖合の津波観測に関する情報" },
-	};
-
 	private string? CursorToken { get; set; }
 	private List<string> ReceivedTelegrams { get; } = [];
-	private Dictionary<string, string> TelegramUrls { get; } = [];
-	private static readonly HttpClient HttpClient = new();
 
 	public DmdataDataProcessor(ILogger<DmdataDataProcessor> logger, InformationCacheService cacheService)
 	{
@@ -130,13 +110,21 @@ public class DmdataDataProcessor
 		Logger.LogDebug("{Type}{Sb}", e.Head.Type, sb);
 #endif
 
+		if (e.XmlReport is null)
+		{
+			Logger.LogError("WebSocket電文 {Id} の XMLReport がありません", e.Id);
+			return null;
+		}
+		if (e.XmlReport.Head.Title is null)
+		{
+			Logger.LogError("WebSocket電文 {Id} の Title が取得できません", e.Id);
+			return null;
+		}
+
 		if (!TypeMap.Any(c => c.Value.Contains(e.Head.Type)))
 			return null;
 		var category = TypeMap.First(c => c.Value.Contains(e.Head.Type)).Key;
 
-		// xmlReport は補助情報であり、本文XMLがある電文を捨てる理由にはしない。
-		// 模擬配信では xmlReport が null のまま本文だけが届くため、ここで弾くと
-		// 経路優先順位で割り当てられた DM-D.S.S 経由の震度速報・EEW警報が全て消える。
 		if (category == InformationCategory.EewForecast || category == InformationCategory.EewWarning)
 		{
 			return (category, e);
@@ -145,16 +133,14 @@ public class DmdataDataProcessor
 		await using var stream = e.GetBodyStream();
 		var mstream = new MemoryStream();
 		await stream.CopyToAsync(mstream);
-		var body = mstream.ToArray();
-		var (title, dateTime) = ResolveTitleAndDateTime(e, body);
 
 		var telegram = new
 		{
 			Id = e.Id,
-			Title = title,
+			Title = e.XmlReport.Control.Title,
 			Type = e.Head.Type,
-			DateTime = dateTime,
-			Body = body
+			DateTime = e.XmlReport.Control.DateTime,
+			Body = mstream.ToArray()
 		};
 
 		_ = Task.Run(async () =>
@@ -175,25 +161,6 @@ public class DmdataDataProcessor
 		}).ConfigureAwait(false);
 
 		return (category, telegram);
-	}
-
-	private static (string title, DateTime dateTime) ResolveTitleAndDateTime(DataWebSocketMessage e, byte[] body)
-	{
-		if (e.XmlReport?.Control.Title is { } xmlTitle)
-			return (xmlTitle, e.XmlReport.Control.DateTime);
-		try
-		{
-			var doc = XDocument.Parse(System.Text.Encoding.UTF8.GetString(body));
-			var control = doc.Root?.Elements().FirstOrDefault(x => x.Name.LocalName == "Control");
-			var title = control?.Elements().FirstOrDefault(x => x.Name.LocalName == "Title")?.Value;
-			var dateTimeText = control?.Elements().FirstOrDefault(x => x.Name.LocalName == "DateTime")?.Value;
-			var dateTime = DateTimeOffset.TryParse(dateTimeText, out var parsed) ? parsed.DateTime : e.Head.Time;
-			return (string.IsNullOrWhiteSpace(title) ? TitleMap.GetValueOrDefault(e.Head.Type, e.Head.Type) : title, dateTime);
-		}
-		catch
-		{
-			return (TitleMap.GetValueOrDefault(e.Head.Type, e.Head.Type), e.Head.Time);
-		}
 	}
 
 	/// <summary>
@@ -237,16 +204,14 @@ public class DmdataDataProcessor
 		Logger.LogDebug("dmdata items count: {Length}", resp.Items.Length);
 		foreach (var item in resp.Items)
 		{
-			if (!string.IsNullOrWhiteSpace(item.Url))
-				TelegramUrls[item.Id] = item.Url;
 			if (item.Format != "xml" || ReceivedTelegrams.Contains(item.Id))
 				continue;
 
 			result.Add((
 				item.Id,
-				item.XmlReport?.Control.Title ?? TitleMap.GetValueOrDefault(item.Head.Type, item.Head.Type),
+				item.XmlReport!.Control.Title!,
 				item.Head.Type,
-				item.XmlReport?.Control.DateTime ?? item.Head.Time));
+				item.XmlReport!.Control.DateTime));
 
 			if (!useCursorToken)
 			{
@@ -281,14 +246,6 @@ public class DmdataDataProcessor
 			{
 				Logger.LogInformation("dmdataから取得しています: {Key}", key);
 				return await (ApiClient?.GetTelegramStreamAsync(key) ?? throw new Exception("ApiClientが初期化されていません"));
-			}
-			catch (DmdataException ex) when (TelegramUrls.TryGetValue(key, out var url))
-			{
-				// 電文リストが本文URLを返している場合はそちらから取得する。
-				// 模擬配信は /v2/telegram/{id} を実装せずリストの url だけを持つため、
-				// ここで拾わないと履歴・PULL経由の震度速報とEEW本文が全て404になる
-				Logger.LogWarning(ex, "dmdata本文取得に失敗したためリストのURLから取得します: {Key}", key);
-				return await HttpClient.GetStreamAsync(url);
 			}
 			catch (DmdataRateLimitExceededException ex)
 			{
