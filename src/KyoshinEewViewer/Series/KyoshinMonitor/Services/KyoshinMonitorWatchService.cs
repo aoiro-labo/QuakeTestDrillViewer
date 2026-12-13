@@ -695,7 +695,11 @@ public class KyoshinMonitorWatchService
 				&& DateTime.TryParse(timeEl.GetString(), out var scenarioTime)
 				? scenarioTime : time;
 			if (displayTime != time)
-				TimerService.ReportScenarioTime(displayTime, authoritative: false);
+			{
+				var rate = root.TryGetProperty("rate", out var rateEl)
+					&& rateEl.TryGetDouble(out var r) ? r : 1.0;
+				TimerService.ReportScenarioTime(displayTime, authoritative: false, rate);
+			}
 			// 長周期地震動モニタ表示では4番目の長周期階級相当値を震度換算して使う
 			var src = root.GetProperty("points").EnumerateArray()
 				.Select(e => (Lat: e[0].GetDouble(), Lon: e[1].GetDouble(),
@@ -737,7 +741,10 @@ public class KyoshinMonitorWatchService
 			ShakeDetectionEngine.ProcessPoints(displayTime);
 			var confirmedEvents = ShakeDetectionEngine.KyoshinEvents.Where(e => e.IsConfirmed).ToArray();
 			UpdateWarningMessage("");
-			RealtimeDataUpdated?.Invoke((displayTime, ShakeDetectionEngine.Points!, confirmedEvents));
+			// 表示時刻は電文側（/time.json）を正とし、観測点ストリームの
+			// 配信遅延（2.5秒）分古い時刻で表示しない。揺れ検知の処理時刻は
+			// 観測点時刻のままにする
+			RealtimeDataUpdated?.Invoke((TimerService.ScenarioNow() ?? displayTime, ShakeDetectionEngine.Points!, confirmedEvents));
 		}
 		catch (Exception ex)
 		{

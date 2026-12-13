@@ -23,7 +23,21 @@ public class DrillTelegramPublisher(ILogger<DrillTelegramPublisher> logger, Kyos
 		true && config.Drill.EnableSseHistory;
 	private string BaseUrl => config.Drill.SseHistoryBaseUrl;
 
-	public override Task InitializeAsync() => Task.CompletedTask;
+	private CancellationTokenSource? TimeCts { get; set; }
+
+	public override Task InitializeAsync()
+	{
+		// 時刻同期はカテゴリ割当（経路優先順位）に依存させない。
+		// DM-D.S.S等が割当経路になるとこのPublisherのStartが呼ばれず、
+		// /time.jsonポーリングが止まって観測点ストリーム時刻（配信遅延分古い）
+		// へ落ち、表示時刻が数秒遅れるため、初期化時に常時開始する。
+		if (TimeCts == null)
+		{
+			TimeCts = new CancellationTokenSource();
+			_ = Task.Run(() => PollScenarioTimeAsync(TimeCts.Token));
+		}
+		return Task.CompletedTask;
+	}
 
 	public override Task<InformationCategory[]> GetSupportedCategoriesAsync()
 		=> Task.FromResult(Enabled
@@ -42,7 +56,6 @@ public class DrillTelegramPublisher(ILogger<DrillTelegramPublisher> logger, Kyos
 			return;
 		Cts = new CancellationTokenSource();
 		_ = Task.Run(() => SubscribeAsync(Cts.Token));
-		_ = Task.Run(() => PollScenarioTimeAsync(Cts.Token));
 		_ = Task.Run(() => FetchHistoryAsync(categories, Cts.Token));
 	}
 
@@ -125,11 +138,16 @@ public class DrillTelegramPublisher(ILogger<DrillTelegramPublisher> logger, Kyos
 				using var doc = JsonDocument.Parse(json);
 				if (doc.RootElement.TryGetProperty("time", out var el)
 					&& DateTime.TryParse(el.GetString(), out var scenarioTime))
-					TimerService.ReportScenarioTime(scenarioTime, authoritative: true);
+				{
+					// rate: 再生速度（等速=1、一時停止・シーク凍結=0）。無い模擬接続先は等速扱い
+					var rate = doc.RootElement.TryGetProperty("rate", out var rateEl)
+						&& rateEl.TryGetDouble(out var r) ? r : 1.0;
+					TimerService.ReportScenarioTime(scenarioTime, authoritative: true, rate);
+				}
 			}
 			catch (OperationCanceledException) { return; }
 			catch { /* 時刻を返さない模擬接続先では観測点ストリームの時刻を使う */ }
-			try { await Task.Delay(2000, token); }
+			try { await Task.Delay(500, token); }
 			catch (OperationCanceledException) { return; }
 		}
 	}

@@ -73,8 +73,9 @@ public partial class TimerService
 	private static DateTime _scenarioLastReportAt;
 	private static DateTime _authoritativeLastReportAt;
 	private static DateTime? _lastAuthoritativeReportedTime;
+	private static double _scenarioRate = 1;
 
-	public static void ReportScenarioTime(DateTime scenarioTime, bool authoritative)
+	public static void ReportScenarioTime(DateTime scenarioTime, bool authoritative, double rate = 1)
 	{
 		lock (_scenarioLock)
 		{
@@ -84,8 +85,9 @@ public partial class TimerService
 			if (authoritative)
 			{
 				_authoritativeLastReportAt = now;
-				// 同じ発表時刻の繰り返しはシナリオ現在時刻ではないため、基準を戻さない
-				if (_scenarioTime != null && _lastAuthoritativeReportedTime == scenarioTime)
+				// 同じ時刻の繰り返しで進んでいる場合は基準を戻さない。
+				// rate=0（一時停止・シーク凍結）は同じ時刻が正しいので受け付ける
+				if (rate > 0 && _scenarioRate > 0 && _scenarioTime != null && _lastAuthoritativeReportedTime == scenarioTime)
 				{
 					_scenarioLastReportAt = now;
 					return;
@@ -94,11 +96,11 @@ public partial class TimerService
 			}
 			if (_scenarioTime is { } current && now - _scenarioLastReportAt < TimeSpan.FromSeconds(10))
 			{
-				var extrapolated = current + (now - _scenarioReceivedAt);
+				var extrapolated = current + TimeSpan.FromSeconds((now - _scenarioReceivedAt).TotalSeconds * _scenarioRate);
 				var behind = extrapolated - scenarioTime;
 				// 秒切り捨てや配信遅延の範囲では時刻を戻さない。大きく戻る報告は
-				// シーク・再生し直しとして受け付ける
-				if (behind > TimeSpan.Zero && behind <= TimeSpan.FromSeconds(2))
+				// シーク・再生し直しとして受け付ける。凍結（rate=0）への遷移は即時反映する
+				if (rate > 0 && _scenarioRate > 0 && behind > TimeSpan.Zero && behind <= TimeSpan.FromSeconds(2))
 				{
 					_scenarioLastReportAt = now;
 					return;
@@ -107,7 +109,20 @@ public partial class TimerService
 			_scenarioTime = scenarioTime;
 			_scenarioReceivedAt = now;
 			_scenarioLastReportAt = now;
+			_scenarioRate = Math.Max(0, rate);
 		}
+	}
+
+	// 電文側（/time.json）を正としたシナリオ現在時刻。観測点ストリームの
+	// 配信遅延分古い時刻を表示へ使わないための取得口
+	public static DateTime? ScenarioNow()
+	{
+		lock (_scenarioLock)
+		{
+			if (_scenarioTime is { } scenario && DateTime.Now - _scenarioLastReportAt < TimeSpan.FromSeconds(10))
+				return scenario + TimeSpan.FromSeconds((DateTime.Now - _scenarioReceivedAt).TotalSeconds * _scenarioRate);
+		}
+		return null;
 	}
 
 	private DateTime ApplyDrillClock(DateTime realTime)
@@ -122,7 +137,7 @@ public partial class TimerService
 				lock (_scenarioLock)
 				{
 					if (_scenarioTime is { } scenario && DateTime.Now - _scenarioLastReportAt < TimeSpan.FromSeconds(10))
-						return scenario + (DateTime.Now - _scenarioReceivedAt);
+						return scenario + TimeSpan.FromSeconds((DateTime.Now - _scenarioReceivedAt).TotalSeconds * _scenarioRate);
 				}
 				return realTime.AddSeconds(Config.Drill.ManualTimeOffsetSeconds);
 		}
